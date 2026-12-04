@@ -12,7 +12,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon $tanggal
+ * @property string $jam_mulai
+ * @property string $jam_selesai
+ * @property SumberBooking $sumber_booking
+ * @property StatusBooking $status_booking
+ * @property StatusPembayaran $status_pembayaran
+ * @property string $nominal_dibayar
+ * @property string $total_harga
+ */
 class Booking extends Model
 {
     /** @use HasFactory<BookingFactory> */
