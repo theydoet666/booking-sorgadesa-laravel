@@ -24,6 +24,10 @@
 }
 
 @layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
     html {
         font-family: var(--font-sans);
         background-color: var(--color-shuttle-cream);
