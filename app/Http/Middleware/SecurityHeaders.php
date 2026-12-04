@@ -28,8 +28,8 @@ class SecurityHeaders
         $viteConnect = '';
 
         if (app()->isLocal()) {
-            $viteHttp = ' http://localhost:5173 http://127.0.0.1:5173 http://[::1]:5173';
-            $viteWs = ' ws://localhost:5173 ws://127.0.0.1:5173 ws://[::1]:5173';
+            $viteHttp = ' http://localhost:5173 http://127.0.0.1:5173'.(file_exists(public_path('hot')) ? ' http:' : '');
+            $viteWs = ' ws://localhost:5173 ws://127.0.0.1:5173'.(file_exists(public_path('hot')) ? ' ws:' : '');
             $viteScript = $viteHttp;
             $viteStyle = $viteHttp;
             $viteConnect = $viteHttp.$viteWs;
