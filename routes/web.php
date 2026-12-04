@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PosController;
 use App\Http\Controllers\Admin\ProdukController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
@@ -56,10 +57,11 @@ Route::prefix('admin')->middleware(['auth', 'active.staff'])->group(function ():
         Route::delete('/pos/produk/{produk}', [ProdukController::class, 'destroy'])->name('admin.pos.produk.destroy');
     });
 
-    Route::get('/reports', fn () => view('admin.placeholder', [
-        'title' => 'Laporan Keuangan',
-        'description' => 'Laporan omset sewa lapangan, POS, okupansi, dan ekspor PDF/CSV.',
-    ]))->middleware('can:view-reports')->name('admin.reports.index');
+    Route::middleware('can:view-reports')->group(function (): void {
+        Route::get('/reports', [ReportController::class, 'index'])->name('admin.reports.index');
+        Route::get('/reports/pdf', [ReportController::class, 'pdf'])->name('admin.reports.pdf');
+        Route::get('/reports/csv', [ReportController::class, 'csv'])->name('admin.reports.csv');
+    });
 
     Route::get('/settings', function (Request $request) {
         $tab = (string) $request->query('tab', 'umum');
