@@ -41,4 +41,14 @@ class UpdateBookingRequest extends FormRequest
             'catatan' => ['nullable', 'string', 'max:500'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'no_hp.regex' => 'Nomor WhatsApp harus terdiri dari 9–15 digit angka.',
+        ];
+    }
 }

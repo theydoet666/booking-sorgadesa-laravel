@@ -39,4 +39,15 @@ class StoreBookingRequest extends FormRequest
             'catatan' => ['nullable', 'string', 'max:500'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'no_hp.required' => 'Nomor WhatsApp wajib diisi.',
+            'no_hp.regex' => 'Nomor WhatsApp harus terdiri dari 9–15 digit angka.',
+        ];
+    }
 }

@@ -50,6 +50,32 @@ class ScheduleRequest extends FormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'nama_member.required' => 'Nama member wajib diisi.',
+            'nama_member.min' => 'Nama member minimal 2 karakter.',
+            'nama_member.max' => 'Nama member maksimal 150 karakter.',
+            'no_hp.required' => 'Nomor HP/WhatsApp wajib diisi.',
+            'no_hp.regex' => 'Nomor HP/WhatsApp harus terdiri dari 9–15 digit angka.',
+            'lapangan_id.required' => 'Lapangan wajib dipilih.',
+            'lapangan_id.exists' => 'Lapangan tidak ditemukan.',
+            'hari.required' => 'Hari jadwal wajib dipilih.',
+            'jam_mulai.required' => 'Jam mulai wajib diisi.',
+            'jam_mulai.date_format' => 'Format jam mulai harus HH:MM.',
+            'jam_selesai.required' => 'Jam selesai wajib diisi.',
+            'jam_selesai.date_format' => 'Format jam selesai harus HH:MM.',
+            'tanggal_mulai_periode.required' => 'Tanggal mulai periode wajib diisi.',
+            'tanggal_mulai_periode.date_format' => 'Format tanggal mulai periode harus YYYY-MM-DD.',
+            'tanggal_akhir_periode.date_format' => 'Format tanggal akhir periode harus YYYY-MM-DD.',
+            'tanggal_akhir_periode.after_or_equal' => 'Tanggal akhir periode harus sama atau setelah tanggal mulai periode.',
+            'catatan.max' => 'Catatan maksimal 500 karakter.',
+        ];
+    }
+
+    /**
      * @return array<int, callable(Validator): void>
      */
     public function after(): array
