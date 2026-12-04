@@ -10,6 +10,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property KategoriProduk $kategori
+ * @property string $kode_produk
+ * @property string $nama_produk
+ * @property string $harga_jual
+ * @property string $harga_modal
+ * @property int $stok
+ * @property string $satuan
+ * @property StatusAkun $status
+ */
 class Produk extends Model
 {
     /** @use HasFactory<ProdukFactory> */

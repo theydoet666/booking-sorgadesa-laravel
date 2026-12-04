@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Models\Booking;
+use App\Models\Produk;
 use App\Models\User;
 use App\Policies\BookingPolicy;
+use App\Policies\ProdukPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -24,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(! app()->isProduction());
 
         Gate::policy(Booking::class, BookingPolicy::class);
+        Gate::policy(Produk::class, ProdukPolicy::class);
 
         Gate::define('manage-bookings', fn (User $user): bool => $user->isAktif());
         Gate::define('view-reports', fn (User $user): bool => $user->isAktif() && $user->isAdmin());
