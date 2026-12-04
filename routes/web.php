@@ -1,7 +1,63 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', fn () => view('welcome'))->name('landing');
+
+Route::get('/login', [LoginController::class, 'show'])->name('login');
+Route::post('/login', [LoginController::class, 'attempt'])->name('login.attempt');
+Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::prefix('admin')->middleware(['auth', 'active.staff'])->group(function (): void {
+    Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::post('/password', [PasswordController::class, 'update'])->name('password.update');
+
+    Route::get('/', fn () => view('admin.placeholder', [
+        'title' => 'Ringkasan Operasional',
+        'description' => 'Ringkasan booking, omset, okupansi, dan stok hari ini.',
+    ]))->name('admin.dashboard');
+
+    Route::get('/bookings', fn () => view('admin.placeholder', [
+        'title' => 'Kelola Booking',
+        'description' => 'Daftar booking pelanggan, walk-in, dan konfirmasi pembayaran.',
+    ]))->name('admin.bookings.index');
+
+    Route::get('/schedules', fn () => view('admin.placeholder', [
+        'title' => 'Jadwal Rutin Member',
+        'description' => 'Pengelolaan jadwal langganan mingguan dan generator slot.',
+    ]))->name('admin.schedules.index');
+
+    Route::get('/pos', function (Request $request) {
+        if ($request->query('tab') === 'inventaris') {
+            Gate::authorize('manage-products');
+        }
+
+        return view('admin.placeholder', [
+            'title' => 'Point of Sale (POS)',
+            'description' => 'Kasir penjualan perlengkapan/minuman dan inventaris stok.',
+        ]);
+    })->name('admin.pos.index');
+
+    Route::get('/reports', fn () => view('admin.placeholder', [
+        'title' => 'Laporan Keuangan',
+        'description' => 'Laporan omset sewa lapangan, POS, okupansi, dan ekspor PDF/CSV.',
+    ]))->middleware('can:view-reports')->name('admin.reports.index');
+
+    Route::get('/settings', function (Request $request) {
+        $tab = (string) $request->query('tab', 'umum');
+        if ($tab === 'staf') {
+            Gate::authorize('manage-staff');
+        } elseif ($tab === 'log') {
+            Gate::authorize('view-logs');
+        }
+
+        return view('admin.placeholder', [
+            'title' => 'Pengaturan Sistem',
+            'description' => 'Pengaturan umum, lapangan, staf, galeri, testimoni, konten, dan log aktivitas.',
+        ]);
+    })->middleware('can:manage-settings')->name('admin.settings.index');
 });
