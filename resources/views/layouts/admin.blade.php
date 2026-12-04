@@ -3,6 +3,8 @@
     $settingService = app(\App\Services\SettingService::class);
     $brandName = $settingService->get('nama_desa', 'Sorga Desa Belega');
     $logoUrl = $settingService->get('logo_url', '');
+    $isSettingsRoute = request()->routeIs('admin.settings.*');
+    $activeSettingsTab = (string) request()->query('tab', 'umum');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -64,10 +66,26 @@
                     </a>
                 @endcan
                 @can('manage-settings')
-                    <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs('admin.settings.*') ? 'bg-white/15 text-smash-lime font-semibold' : 'text-shuttle-cream/85 hover:bg-white/10' }}">
-                        <i data-lucide="settings" class="w-4 h-4"></i>
-                        <span>Pengaturan Sistem</span>
-                    </a>
+                    <div x-data="{ open: @json($isSettingsRoute) }" class="space-y-1">
+                        <div class="flex items-center justify-between rounded-xl transition {{ $isSettingsRoute ? 'bg-white/15 text-smash-lime font-semibold' : 'text-shuttle-cream/85 hover:bg-white/10' }}">
+                            <a href="{{ route('admin.settings.index') }}" class="flex flex-1 items-center gap-3 px-3.5 py-2.5">
+                                <i data-lucide="settings" class="w-4 h-4"></i>
+                                <span>Pengaturan Sistem</span>
+                            </a>
+                            <button
+                                type="button"
+                                @click="open = !open"
+                                class="px-2.5 py-2.5 text-shuttle-cream/70 hover:text-white transition"
+                                aria-label="Toggle sub-menu pengaturan"
+                            >
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                            </button>
+                        </div>
+
+                        <div x-show="open" x-cloak class="ml-4 pl-3 border-l border-white/15 space-y-0.5 text-xs">
+                            @include('layouts.partials.settings-submenu', ['activeTab' => $activeSettingsTab, 'isSettingsRoute' => $isSettingsRoute])
+                        </div>
+                    </div>
                 @endcan
             </nav>
 
@@ -133,10 +151,26 @@
                         </a>
                     @endcan
                     @can('manage-settings')
-                        <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 {{ request()->routeIs('admin.settings.*') ? 'bg-white/15 text-smash-lime font-semibold' : 'text-shuttle-cream/85 hover:bg-white/10' }}">
-                            <i data-lucide="settings" class="w-4 h-4"></i>
-                            <span>Pengaturan Sistem</span>
-                        </a>
+                        <div x-data="{ open: @json($isSettingsRoute) }" class="space-y-1">
+                            <div class="flex items-center justify-between rounded-xl {{ $isSettingsRoute ? 'bg-white/15 text-smash-lime font-semibold' : 'text-shuttle-cream/85 hover:bg-white/10' }}">
+                                <a href="{{ route('admin.settings.index') }}" class="flex flex-1 items-center gap-3 px-3.5 py-2.5">
+                                    <i data-lucide="settings" class="w-4 h-4"></i>
+                                    <span>Pengaturan Sistem</span>
+                                </a>
+                                <button
+                                    type="button"
+                                    @click="open = !open"
+                                    class="px-2.5 py-2.5 text-shuttle-cream/70 hover:text-white transition"
+                                    aria-label="Toggle sub-menu pengaturan"
+                                >
+                                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                                </button>
+                            </div>
+
+                            <div x-show="open" x-cloak class="ml-4 pl-3 border-l border-white/15 space-y-0.5 text-xs">
+                                @include('layouts.partials.settings-submenu', ['activeTab' => $activeSettingsTab, 'isSettingsRoute' => $isSettingsRoute])
+                            </div>
+                        </div>
                     @endcan
                 </nav>
                 <div class="border-t border-white/10 p-4 grid grid-cols-2 gap-2 text-xs">
