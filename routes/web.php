@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\BookingController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Public\LandingController;
@@ -26,15 +28,13 @@ Route::prefix('admin')->middleware(['auth', 'active.staff'])->group(function ():
     Route::get('/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::post('/password', [PasswordController::class, 'update'])->name('password.update');
 
-    Route::get('/', fn () => view('admin.placeholder', [
-        'title' => 'Ringkasan Operasional',
-        'description' => 'Ringkasan booking, omset, okupansi, dan stok hari ini.',
-    ]))->name('admin.dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
 
-    Route::get('/bookings', fn () => view('admin.placeholder', [
-        'title' => 'Kelola Booking',
-        'description' => 'Daftar booking pelanggan, walk-in, dan konfirmasi pembayaran.',
-    ]))->name('admin.bookings.index');
+    Route::get('/bookings', [BookingController::class, 'index'])->name('admin.bookings.index');
+    Route::post('/bookings', [BookingController::class, 'store'])->name('admin.bookings.store');
+    Route::put('/bookings/{booking}', [BookingController::class, 'update'])->name('admin.bookings.update');
+    Route::patch('/bookings/{booking}/status', [BookingController::class, 'transition'])->name('admin.bookings.status');
+    Route::patch('/bookings/{booking}/pembayaran', [BookingController::class, 'updatePayment'])->name('admin.bookings.payment');
 
     Route::get('/schedules', fn () => view('admin.placeholder', [
         'title' => 'Jadwal Rutin Member',
