@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $settings['nama_desa'] }} — Booking Lapangan Badminton Online</title>
+    <meta name="description" content="{{ $settings['hero_desc'] }}">
+    <link rel="canonical" href="{{ url('/') }}">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $settings['nama_desa'] }} — Booking Lapangan Badminton">
+    <meta property="og:description" content="{{ $settings['hero_desc'] }}">
+    <meta property="og:url" content="{{ url('/') }}">
+    @if (!empty($settings['hero_bg_image']))
+        <meta property="og:image" content="{{ $settings['hero_bg_image'] }}">
+    @endif
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $settings['nama_desa'] }}">
+    <meta name="twitter:description" content="{{ $settings['hero_desc'] }}">
+
+    <!-- Favicon -->
+    @if (!empty($settings['logo_url']))
+        <link rel="icon" href="{{ $settings['logo_url'] }}">
+    @else
+        <link rel="icon" href="{{ asset('favicon.ico') }}">
+    @endif
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <script type="application/ld+json">@json($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+</head>
+<body class="min-h-screen bg-shuttle-cream text-net-charcoal antialiased pb-20 md:pb-0">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-40 border-b border-chalk-line bg-shuttle-cream/90 backdrop-blur-md">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <a href="#beranda" class="flex items-center gap-2.5 min-w-0">
+                @if (!empty($settings['logo_url']))
+                    <img src="{{ $settings['logo_url'] }}" alt="Logo {{ $settings['nama_desa'] }}" class="h-9 w-9 rounded-xl object-cover border border-chalk-line">
+                @else
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-court-green text-smash-lime font-serif font-bold text-sm">SD</div>
+                @endif
+                <span class="font-serif text-lg font-bold text-court-green truncate">{{ $settings['nama_desa'] }}</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-net-charcoal/80">
+                <a href="#lapangan" class="hover:text-court-green transition">Lapangan</a>
+                <a href="#jadwal" class="hover:text-court-green transition">Jadwal</a>
+                <a href="#galeri" class="hover:text-court-green transition">Galeri</a>
+                <a href="#testimoni" class="hover:text-court-green transition">Testimoni</a>
+                <a href="#kontak" class="hover:text-court-green transition">Kontak</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-chalk-line bg-white px-3 py-2 text-xs font-semibold text-net-charcoal hover:bg-chalk-line transition">
+                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                    <span>Staf</span>
+                </a>
+                <button type="button" x-data @click="$dispatch('open-booking', {})" class="rounded-xl bg-court-green px-4 py-2 text-xs sm:text-sm font-semibold text-shuttle-cream hover:bg-court-green/90 transition">
+                    Pesan Sekarang
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="relative overflow-hidden bg-court-green text-shuttle-cream">
+        @if (!empty($settings['hero_bg_image']))
+            <img src="{{ $settings['hero_bg_image'] }}" alt="{{ $settings['nama_desa'] }}" class="absolute inset-0 h-full w-full object-cover opacity-25">
+        @endif
+        <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(circle at 80% 20%, rgba(201,219,74,0.22), transparent 45%), radial-gradient(circle at 15% 85%, rgba(185,139,78,0.25), transparent 45%);"></div>
+
+        <div class="relative mx-auto max-w-6xl px-4 sm:px-6 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+                <span class="inline-flex items-center gap-2 rounded-full bg-smash-lime/20 border border-smash-lime/40 px-3.5 py-1 text-xs font-semibold tracking-wider text-smash-lime uppercase">
+                    {{ $settings['hero_badge'] }}
+                </span>
+                <h1 class="font-serif text-3xl sm:text-5xl font-bold leading-tight text-shuttle-cream">
+                    {{ $settings['hero_title'] }}
+                </h1>
+                <p class="text-sm sm:text-base text-shuttle-cream/85 max-w-xl leading-relaxed">
+                    {{ $settings['hero_desc'] }}
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button type="button" x-data @click="$dispatch('open-booking', {})" class="rounded-xl bg-smash-lime px-6 py-3 text-sm font-bold text-net-charcoal hover:brightness-95 transition inline-flex items-center gap-2 shadow-lg">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                        <span>Pesan Lapangan</span>
+                    </button>
+                    <a href="#jadwal" class="rounded-xl border border-white/25 bg-white/10 backdrop-blur-sm px-5 py-3 text-sm font-semibold text-shuttle-cream hover:bg-white/20 transition">
+                        Cek Jadwal Kosong
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5">
+                <div class="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md p-6 space-y-4">
+                    <span class="inline-block rounded-full bg-rattan-gold/30 px-3 py-1 text-[11px] font-semibold tracking-wider text-smash-lime uppercase">
+                        {{ $settings['hero_sub_badge'] }}
+                    </span>
+                    <h2 class="font-serif text-xl font-bold text-white">{{ $settings['hero_sub_title'] }}</h2>
+                    <div class="space-y-2.5 text-sm text-shuttle-cream/85 pt-2 border-t border-white/10">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="clock" class="w-4 h-4 text-smash-lime shrink-0"></i>
+                            <span>Buka Setiap Hari: <strong class="font-mono">{{ $settings['jam_operasional'] }}</strong></span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-smash-lime shrink-0 mt-0.5"></i>
+                            <span>{{ $settings['alamat'] }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lapangan Section -->
+    <section id="lapangan" class="py-12 sm:py-16 scroll-mt-20">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="mb-8">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-rattan-gold/15 px-3 py-1 text-xs font-semibold tracking-wider text-[#7A5423] uppercase">
+                    {{ $settings['court_badge'] }}
+                </span>
+                <h2 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-court-green">{{ $settings['court_title'] }}</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                @forelse ($lapangan as $lap)
+                    <x-glass-card class="flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono text-xs font-semibold text-rattan-gold">{{ $lap->kode_lapangan }}</span>
+                                <x-badge :variant="$lap->status->value">{{ $lap->status->value }}</x-badge>
+                            </div>
+                            <h3 class="mt-2 font-serif text-lg font-bold text-court-green">{{ $lap->nama_lapangan }}</h3>
+                            @if ($lap->keterangan)
+                                <p class="mt-1 text-xs text-net-charcoal/70 leading-relaxed">{{ $lap->keterangan }}</p>
+                            @endif
+                        </div>
+
+                        <div class="pt-3 border-t border-chalk-line flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] text-net-charcoal/60">Tarif Reguler</p>
+                                <p class="font-mono text-base font-bold text-court-green">
+                                    <x-currency :amount="$lap->harga_per_jam" /><span class="text-xs font-normal text-net-charcoal/60">/jam</span>
+                                </p>
+                            </div>
+                            @if ($lap->status === \App\Enums\StatusLapangan::Aktif)
+                                <button type="button" x-data @click="$dispatch('open-booking', { lapangan_id: {{ $lap->id }} })" class="rounded-xl bg-court-green px-3 py-1.5 text-xs font-semibold text-shuttle-cream hover:bg-court-green/90 transition">
+                                    Pesan
+                                </button>
+                            @endif
+                        </div>
+                    </x-glass-card>
+                @empty
+                    <div class="col-span-full">
+                        <x-empty-state title="Belum ada lapangan tersedia" />
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    <!-- Jadwal Grid Section -->
+    @include('landing.partials.scoreboard-grid')
+
+    <!-- Galeri Section -->
+    <section id="galeri" class="py-12 sm:py-16 scroll-mt-20">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6">
+            <div class="mb-8">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-court-green/10 px-3 py-1 text-xs font-semibold tracking-wider text-court-green uppercase">
+                    {{ $settings['gallery_badge'] }}
+                </span>
+                <h2 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-court-green">{{ $settings['gallery_title'] }}</h2>
+            </div>
+
+            @if ($galeri->isNotEmpty())
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    @foreach ($galeri as $foto)
+                        <div class="group relative overflow-hidden rounded-2xl border border-chalk-line bg-white shadow-sm aspect-[4/3]">
+                            <img src="{{ $foto->url_foto }}" alt="{{ $foto->judul ?? 'Galeri Sorga Desa Belega' }}" loading="lazy" class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
+                            @if ($foto->judul)
+                                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-net-charcoal/80 to-transparent p-3">
+                                    <p class="text-xs font-medium text-white truncate">{{ $foto->judul }}</p>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <x-empty-state icon="image" title="Galeri foto belum tersedia" />
+            @endif
+        </div>
+    </section>
+
+    <!-- Testimoni Carousel Section -->
+    <section id="testimoni" class="py-12 sm:py-16 bg-chalk-line/50 scroll-mt-20">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6" x-data="{ offset: 0, total: {{ $testimoni->count() }} }">
+            <div class="flex items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-rattan-gold/15 px-3 py-1 text-xs font-semibold tracking-wider text-[#7A5423] uppercase">
+                        {{ $settings['testimonial_badge'] }}
+                    </span>
+                    <h2 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-court-green">{{ $settings['testimonial_title'] }}</h2>
+                </div>
+                @if ($testimoni->count() > 2)
+                    <div class="flex items-center gap-2">
+                        <button type="button" @click="offset = (offset - 1 + total) % total" class="rounded-xl border border-chalk-line bg-white p-2 hover:bg-chalk-line" aria-label="Testimoni sebelumnya">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" @click="offset = (offset + 1) % total" class="rounded-xl border border-chalk-line bg-white p-2 hover:bg-chalk-line" aria-label="Testimoni berikutnya">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                @endif
+            </div>
+
+            @if ($testimoni->isNotEmpty())
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach ($testimoni as $item)
+                        <x-glass-card class="flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-0.5 text-status-pending">
+                                        @for ($i = 1; $i <= 5; $i++)
+                                            <span class="{{ $i <= $item->rating ? 'opacity-100' : 'opacity-25' }}">★</span>
+                                        @endfor
+                                    </div>
+                                    <x-badge variant="gold">{{ $item->platform->value }}</x-badge>
+                                </div>
+                                <p class="mt-3 text-xs sm:text-sm text-net-charcoal/85 leading-relaxed">"{{ $item->komentar }}"</p>
+                            </div>
+                            <div class="flex items-center gap-2.5 pt-3 border-t border-chalk-line">
+                                @if ($item->avatar_url)
+                                    <img src="{{ $item->avatar_url }}" alt="{{ $item->nama }}" class="h-8 w-8 rounded-full object-cover">
+                                @else
+                                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-court-green text-xs font-bold text-smash-lime">
+                                        {{ mb_substr($item->nama, 0, 1) }}
+                                    </div>
+                                @endif
+                                <span class="text-xs font-semibold text-court-green truncate">{{ $item->nama }}</span>
+                            </div>
+                        </x-glass-card>
+                    @endforeach
+                </div>
+            @else
+                <x-empty-state icon="message-square" title="Belum ada testimoni" />
+            @endif
+        </div>
+    </section>
+
+    <!-- Kontak & Peta Section -->
+    <section id="kontak" class="py-12 sm:py-16 scroll-mt-20">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-5">
+                <x-glass-card class="h-full flex flex-col justify-between gap-6">
+                    <div class="space-y-4">
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-court-green/10 px-3 py-1 text-xs font-semibold tracking-wider text-court-green uppercase">
+                            {{ $settings['contact_badge'] }}
+                        </span>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-court-green">{{ $settings['contact_title'] }}</h2>
+                        <p class="text-sm text-net-charcoal/80 leading-relaxed">{{ $settings['contact_desc'] }}</p>
+
+                        <div class="space-y-2.5 pt-2 text-sm">
+                            <p class="flex items-start gap-2.5">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-rattan-gold shrink-0 mt-0.5"></i>
+                                <span>{{ $settings['alamat'] }}</span>
+                            </p>
+                            <p class="flex items-center gap-2.5">
+                                <i data-lucide="clock" class="w-4 h-4 text-rattan-gold shrink-0"></i>
+                                <span class="font-mono">{{ $settings['jam_operasional'] }}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <a
+                            href="https://wa.me/{{ $waAdmin }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="w-full rounded-xl bg-[#25D366] px-5 py-3 text-sm font-semibold text-white hover:opacity-90 transition inline-flex items-center justify-center gap-2"
+                        >
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>Chat WhatsApp Admin</span>
+                        </a>
+
+                        <div class="flex items-center gap-3 pt-2 border-t border-chalk-line">
+                            <span class="text-xs text-net-charcoal/60">Ikuti kami:</span>
+                            <a href="{{ $settings['sosmed_instagram'] }}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-chalk-line bg-white p-2 text-net-charcoal hover:text-court-green transition" aria-label="Instagram">
+                                <i data-lucide="instagram" class="w-4 h-4"></i>
+                            </a>
+                            <a href="{{ $settings['sosmed_facebook'] }}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-chalk-line bg-white p-2 text-net-charcoal hover:text-court-green transition" aria-label="Facebook">
+                                <i data-lucide="facebook" class="w-4 h-4"></i>
+                            </a>
+                            <a href="{{ $settings['sosmed_google_maps'] }}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-chalk-line bg-white p-2 text-net-charcoal hover:text-court-green transition" aria-label="Google Maps">
+                                <i data-lucide="map" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+                </x-glass-card>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="h-full min-h-[300px] overflow-hidden rounded-2xl border border-chalk-line shadow-sm bg-white">
+                    <iframe
+                        src="{{ $settings['google_maps_iframe'] }}"
+                        title="Lokasi {{ $settings['nama_desa'] }}"
+                        class="h-full w-full min-h-[300px] border-0"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                    ></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-chalk-line bg-white/60 py-6 text-center text-xs text-net-charcoal/65">
+        <p>&copy; {{ now('Asia/Makassar')->year }} {{ $settings['nama_desa'] }}. Seluruh hak cipta dilindungi.</p>
+    </footer>
+
+    @include('landing.partials.bottom-tab-bar')
+    @include('landing.partials.booking-modal')
+
+    <script>
+        const ID_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const ID_MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        function formatIndonesianDate(ymd) {
+            if (!ymd) return '';
+            const [y, m, d] = ymd.split('-').map(Number);
+            const dt = new Date(Date.UTC(y, m - 1, d));
+            return `${ID_DAYS[dt.getUTCDay()]}, ${d} ${ID_MONTHS[m - 1]} ${y}`;
+        }
+
+        function toMin(hhmm) {
+            const [h, m] = hhmm.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function toHhmm(min) {
+            const h = String(Math.floor(min / 60)).padStart(2, '0');
+            const m = String(min % 60).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        function formatRp(val) {
+            return 'Rp ' + Math.round(Number(val || 0)).toLocaleString('id-ID');
+        }
+
+        function nowWitaInfo() {
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Makassar',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+            }).formatToParts(new Date());
+            const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+            return {
+                date: `${map.year}-${map.month}-${map.day}`,
+                minutes: Number(map.hour) * 60 + Number(map.minute),
+            };
+        }
+
+        function scoreboardGrid(cfg) {
+            return {
+                selectedDate: cfg.initialDate,
+                jamBuka: cfg.jamBuka,
+                jamTutup: cfg.jamTutup,
+                courts: [],
+                bookings: [],
+                closedIds: [],
+                loading: false,
+                errorMessage: '',
+                timer: null,
+                get formattedDateTitle() {
+                    return formatIndonesianDate(this.selectedDate);
+                },
+                get slots() {
+                    const out = [];
+                    const start = toMin(this.jamBuka);
+                    const end = toMin(this.jamTutup);
+                    for (let m = start; m < end; m += 30) {
+                        out.push(toHhmm(m));
+                    }
+                    return out;
+                },
+                init() {
+                    this.fetchSchedule();
+                    this.timer = setInterval(() => {
+                        if (document.visibilityState === 'visible') {
+                            this.fetchSchedule();
+                        }
+                    }, 60000);
+                    window.addEventListener('booking-created', () => this.fetchSchedule());
+                },
+                shiftDate(delta) {
+                    const [y, m, d] = this.selectedDate.split('-').map(Number);
+                    const dt = new Date(Date.UTC(y, m - 1, d + delta));
+                    this.selectedDate = dt.toISOString().slice(0, 10);
+                    this.fetchSchedule();
+                },
+                async fetchSchedule() {
+                    this.loading = true;
+                    this.errorMessage = '';
+                    try {
+                        const res = await fetch(`${cfg.apiUrl}?tanggal=${encodeURIComponent(this.selectedDate)}`, {
+                            headers: { 'Accept': 'application/json' },
+                        });
+                        if (!res.ok) throw new Error('Gagal memuat jadwal lapangan.');
+                        const data = await res.json();
+                        this.jamBuka = data.jam_buka || this.jamBuka;
+                        this.jamTutup = data.jam_tutup || this.jamTutup;
+                        this.courts = data.lapangan || [];
+                        this.closedIds = data.tutup || [];
+                        this.bookings = data.booking || [];
+                    } catch (e) {
+                        this.errorMessage = e.message || 'Gagal memuat jadwal.';
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                cellStatus(lapId, slot) {
+                    if (this.closedIds.includes(lapId)) return 'Tutup';
+                    const slotMin = toMin(slot);
+                    const hit = this.bookings.find(b =>
+                        b.lapangan_id === lapId &&
+                        toMin(b.jam_mulai) <= slotMin &&
+                        slotMin < toMin(b.jam_selesai)
+                    );
+                    if (hit) {
+                        return hit.status_booking === 'Pending' ? 'Pending' : 'Terisi';
+                    }
+                    const now = nowWitaInfo();
+                    if (this.selectedDate < now.date || (this.selectedDate === now.date && slotMin <= now.minutes)) {
+                        return 'Lewat';
+                    }
+                    return 'Tersedia';
+                },
+                openBooking(lapId, slot) {
+                    window.dispatchEvent(new CustomEvent('open-booking', {
+                        detail: { lapangan_id: lapId, tanggal: this.selectedDate, jam_mulai: slot },
+                    }));
+                },
+            };
+        }
+
+        function bookingModal(cfg) {
+            return {
+                isOpen: false,
+                courts: cfg.courts,
+                todayWita: cfg.todayWita,
+                maxDateWita: cfg.maxDateWita,
+                payTab: 'transfer',
+                copied: false,
+                submitting: false,
+                cooldown: 0,
+                cooldownTimer: null,
+                errorMsg: '',
+                successData: null,
+                form: {
+                    lapangan_id: cfg.courts[0]?.id || '',
+                    tanggal: cfg.todayWita,
+                    jam_mulai: cfg.jamBuka,
+                    jam_selesai: toHhmm(toMin(cfg.jamBuka) + 60),
+                    nama_pemesan: '',
+                    no_hp: '',
+                    catatan: '',
+                },
+                get startTimeOptions() {
+                    const out = [];
+                    const start = toMin(cfg.jamBuka);
+                    const end = toMin(cfg.jamTutup) - 30;
+                    for (let m = start; m <= end; m += 30) out.push(toHhmm(m));
+                    return out;
+                },
+                get endTimeOptions() {
+                    const out = [];
+                    const start = toMin(this.form.jam_mulai) + 30;
+                    const end = toMin(cfg.jamTutup);
+                    for (let m = start; m <= end; m += 30) out.push(toHhmm(m));
+                    return out;
+                },
+                get liveTotal() {
+                    const court = this.courts.find(c => Number(c.id) === Number(this.form.lapangan_id));
+                    if (!court) return 0;
+                    const dur = (toMin(this.form.jam_selesai) - toMin(this.form.jam_mulai)) / 60;
+                    return Math.max(0, dur * court.harga_per_jam);
+                },
+                get durationText() {
+                    const dur = (toMin(this.form.jam_selesai) - toMin(this.form.jam_mulai)) / 60;
+                    return dur > 0 ? `Durasi ${dur} jam` : 'Pilih jam selesai';
+                },
+                openWith(detail = {}) {
+                    this.successData = null;
+                    this.errorMsg = '';
+                    this.form.lapangan_id = detail.lapangan_id || this.courts[0]?.id || '';
+                    this.form.tanggal = detail.tanggal || this.todayWita;
+                    this.form.jam_mulai = detail.jam_mulai || cfg.jamBuka;
+                    this.syncEndTime();
+                    this.isOpen = true;
+                    this.$nextTick(() => window.initLucideIcons?.());
+                },
+                close() {
+                    this.isOpen = false;
+                },
+                syncEndTime() {
+                    const minEnd = toMin(this.form.jam_mulai) + 30;
+                    const maxEnd = toMin(cfg.jamTutup);
+                    const curEnd = toMin(this.form.jam_selesai);
+                    if (curEnd < minEnd || curEnd > maxEnd) {
+                        this.form.jam_selesai = toHhmm(Math.min(minEnd + 30, maxEnd));
+                    }
+                },
+                async copyRekening(text) {
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        this.copied = true;
+                        setTimeout(() => this.copied = false, 2000);
+                    } catch {}
+                },
+                startCooldown(seconds = 15) {
+                    this.cooldown = seconds;
+                    clearInterval(this.cooldownTimer);
+                    this.cooldownTimer = setInterval(() => {
+                        this.cooldown = Math.max(0, this.cooldown - 1);
+                        if (this.cooldown === 0) clearInterval(this.cooldownTimer);
+                    }, 1000);
+                },
+                async submit() {
+                    this.errorMsg = '';
+                    this.submitting = true;
+                    try {
+                        const res = await fetch(cfg.postUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': cfg.csrfToken,
+                            },
+                            body: JSON.stringify(this.form),
+                        });
+                        const data = await res.json();
+                        if (res.status === 201) {
+                            this.successData = data;
+                            this.startCooldown(15);
+                            window.dispatchEvent(new CustomEvent('booking-created'));
+                            this.$nextTick(() => window.initLucideIcons?.());
+                            return;
+                        }
+                        if (res.status === 409) {
+                            this.errorMsg = data.message || 'Slot sudah terisi.';
+                            window.dispatchEvent(new CustomEvent('booking-created'));
+                            return;
+                        }
+                        if (res.status === 429) {
+                            const retry = Number(res.headers.get('Retry-After') || 15);
+                            this.startCooldown(retry);
+                            this.errorMsg = data.message || 'Harap tunggu sebentar sebelum memesan lagi.';
+                            return;
+                        }
+                        const firstErr = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                        this.errorMsg = firstErr || data.message || 'Terjadi kesalahan saat memproses booking.';
+                    } catch {
+                        this.errorMsg = 'Koneksi terputus. Silakan coba lagi.';
+                    } finally {
+                        this.submitting = false;
+                    }
+                },
+            };
+        }
+    </script>
+</body>
+</html>
