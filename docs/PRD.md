@@ -33,7 +33,7 @@ Sistem asli adalah SPA React yang berbicara langsung ke Supabase. Seluruh "backe
 - Panduan deploy cPanel/VPS dan (opsional) skrip migrasi data dari Supabase.
 
 ### 1.4 Di luar lingkup (v1)
-Payment gateway, notifikasi WhatsApp otomatis (API), akun pelanggan/login pelanggan, unggah bukti transfer, refund online, aplikasi mobile native, multi-cabang. Beberapa menjadi roadmap (Bagian 14).
+Payment gateway, notifikasi WhatsApp otomatis ke pelanggan, akun pelanggan/login pelanggan, unggah bukti transfer, refund online, aplikasi mobile native, multi-cabang. Beberapa menjadi roadmap (Bagian 15). *(Catatan: notifikasi WhatsApp otomatis ke admin saat booking publik masuk melalui Fonnte API sudah tersedia secara opsional via `FONNTE_ENABLED`.)*
 
 ---
 
@@ -186,7 +186,7 @@ Prioritas: **P0** wajib untuk rilis, **P1** penting, **P2** nilai tambah.
 
 | ID | Kebutuhan | Prio |
 |---|---|:-:|
-| FR-POS-01 | Dua sub-tab: **Kasir** dan **Inventaris** (Inventaris hanya Admin+). | P0 |
+| FR-POS-01 | Dua sub-menu di sidebar bawah *POS & Inventaris*: **Kasir** dan **Inventaris Produk** (Inventaris hanya Admin+). | P0 |
 | FR-POS-02 | Kasir: katalog produk dengan filter kategori (`Semua`, `Bola`, `Makanan`, `Minuman`) + pencarian; hanya produk **Aktif**; produk stok 0 tidak bisa ditambah. | P0 |
 | FR-POS-03 | Keranjang: tambah, kurangi (qty 1 → hapus), hapus; qty dibatasi ≤ stok yang tersedia; total realtime. | P0 |
 | FR-POS-04 | Form checkout: nama konsumen (opsional), **hubungkan ke booking hari ini** (dropdown booking non-batal; opsional), metode bayar `Tunai` / `QRIS` / `Transfer`, konfirmasi "Selesaikan transaksi senilai Rp …?". | P0 |
@@ -207,7 +207,7 @@ Prioritas: **P0** wajib untuk rilis, **P1** penting, **P2** nilai tambah.
 | FR-RPT-07 | Kartu tambahan **Terbayar vs Piutang** (Σ `nominal_dibayar` vs sisa) **[P2, opsional]**. | P2 |
 
 ### 5.8 Modul Pengaturan Sistem
-Sub-tab: **Umum · Lapangan · Staf · Galeri · Testimoni · Konten · Log**.
+Sub-menu di sidebar bawah *Pengaturan Sistem*: **Umum · Lapangan · Galeri · Testimoni · Konten Landing · Staf · Log Aktivitas**.
 
 | ID | Kebutuhan | Prio |
 |---|---|:-:|
@@ -449,7 +449,7 @@ Paritas fungsional 100% pada daftar FR P0; 0 double-booking pada uji beban 50 re
 ---
 
 ## 15. Roadmap Pasca-Konversi
-1. Notifikasi WhatsApp otomatis (Fonnte/WA Cloud API) saat booking masuk & dikonfirmasi.
+1. Notifikasi WhatsApp otomatis ke pelanggan saat booking dikonfirmasi / integrasi WA Cloud API *(notifikasi ke admin saat booking masuk via Fonnte API sudah tersedia di `WhatsAppService`)*.
 2. Unggah **bukti transfer** oleh pelanggan + verifikasi di dashboard.
 3. Payment gateway QRIS dinamis (Midtrans/Xendit) → konfirmasi otomatis.
 4. Halaman "Cek Booking Saya" berbasis kode + no. HP.
