@@ -4,24 +4,6 @@
 
 @section('content')
     <div class="space-y-5">
-        <!-- Sub-Tab Navigation -->
-        <div class="flex items-center gap-2 border-b border-chalk-line pb-3">
-            <a
-                href="{{ route('admin.pos.index', ['tab' => 'kasir']) }}"
-                class="rounded-xl px-4 py-2 text-sm font-semibold transition {{ $tab === 'kasir' ? 'bg-court-green text-shuttle-cream' : 'bg-white border border-chalk-line text-net-charcoal hover:bg-chalk-line' }}"
-            >
-                Kasir
-            </a>
-            @can('manage-products')
-                <a
-                    href="{{ route('admin.pos.index', ['tab' => 'inventaris']) }}"
-                    class="rounded-xl px-4 py-2 text-sm font-semibold transition {{ $tab === 'inventaris' ? 'bg-court-green text-shuttle-cream' : 'bg-white border border-chalk-line text-net-charcoal hover:bg-chalk-line' }}"
-                >
-                    Inventaris Produk
-                </a>
-            @endcan
-        </div>
-
         @if ($tab === 'kasir')
             <!-- Kasir Tab -->
             <div

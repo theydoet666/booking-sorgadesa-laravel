@@ -5,6 +5,8 @@
     $logoUrl = $settingService->get('logo_url', '');
     $isSettingsRoute = request()->routeIs('admin.settings.*');
     $activeSettingsTab = (string) request()->query('tab', 'umum');
+    $isPosRoute = request()->routeIs('admin.pos.*');
+    $activePosTab = (string) request()->query('tab', 'kasir');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -55,10 +57,26 @@
                     <i data-lucide="repeat" class="w-4 h-4"></i>
                     <span>Jadwal Member</span>
                 </a>
-                <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs('admin.pos.*') ? 'bg-white/15 text-smash-lime font-semibold' : 'text-shuttle-cream/85 hover:bg-white/10' }}">
-                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                    <span>POS &amp; Inventaris</span>
-                </a>
+                <div x-data="{ open: @json($isPosRoute) }" class="space-y-1">
+                    <div class="flex items-center justify-between rounded-xl transition {{ $isPosRoute ? 'bg-white/15 text-smash-lime font-semibold' : 'text-shuttle-cream/85 hover:bg-white/10' }}">
+                        <a href="{{ route('admin.pos.index') }}" class="flex flex-1 items-center gap-3 px-3.5 py-2.5">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            <span>POS &amp; Inventaris</span>
+                        </a>
+                        <button
+                            type="button"
+                            @click="open = !open"
+                            class="px-2.5 py-2.5 text-shuttle-cream/70 hover:text-white transition"
+                            aria-label="Toggle sub-menu POS"
+                        >
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                        </button>
+                    </div>
+
+                    <div x-show="open" x-cloak class="ml-4 pl-3 border-l border-white/15 space-y-0.5 text-xs">
+                        @include('layouts.partials.pos-submenu', ['activeTab' => $activePosTab, 'isPosRoute' => $isPosRoute])
+                    </div>
+                </div>
                 @can('view-reports')
                     <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition {{ request()->routeIs('admin.reports.*') ? 'bg-white/15 text-smash-lime font-semibold' : 'text-shuttle-cream/85 hover:bg-white/10' }}">
                         <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
@@ -140,10 +158,26 @@
                         <i data-lucide="repeat" class="w-4 h-4"></i>
                         <span>Jadwal Member</span>
                     </a>
-                    <a href="{{ route('admin.pos.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 {{ request()->routeIs('admin.pos.*') ? 'bg-white/15 text-smash-lime font-semibold' : 'text-shuttle-cream/85 hover:bg-white/10' }}">
-                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                        <span>POS &amp; Inventaris</span>
-                    </a>
+                    <div x-data="{ open: @json($isPosRoute) }" class="space-y-1">
+                        <div class="flex items-center justify-between rounded-xl {{ $isPosRoute ? 'bg-white/15 text-smash-lime font-semibold' : 'text-shuttle-cream/85 hover:bg-white/10' }}">
+                            <a href="{{ route('admin.pos.index') }}" class="flex flex-1 items-center gap-3 px-3.5 py-2.5">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                <span>POS &amp; Inventaris</span>
+                            </a>
+                            <button
+                                type="button"
+                                @click="open = !open"
+                                class="px-2.5 py-2.5 text-shuttle-cream/70 hover:text-white transition"
+                                aria-label="Toggle sub-menu POS"
+                            >
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                            </button>
+                        </div>
+
+                        <div x-show="open" x-cloak class="ml-4 pl-3 border-l border-white/15 space-y-0.5 text-xs">
+                            @include('layouts.partials.pos-submenu', ['activeTab' => $activePosTab, 'isPosRoute' => $isPosRoute])
+                        </div>
+                    </div>
                     @can('view-reports')
                         <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 {{ request()->routeIs('admin.reports.*') ? 'bg-white/15 text-smash-lime font-semibold' : 'text-shuttle-cream/85 hover:bg-white/10' }}">
                             <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
