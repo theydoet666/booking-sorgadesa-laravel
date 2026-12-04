@@ -23,14 +23,26 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
+        $viteScript = '';
+        $viteStyle = '';
+        $viteConnect = '';
+
+        if (app()->isLocal()) {
+            $viteHttp = ' http://localhost:5173 http://127.0.0.1:5173 http://[::1]:5173';
+            $viteWs = ' ws://localhost:5173 ws://127.0.0.1:5173 ws://[::1]:5173';
+            $viteScript = $viteHttp;
+            $viteStyle = $viteHttp;
+            $viteConnect = $viteHttp.$viteWs;
+        }
+
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval'{$viteScript}",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com{$viteStyle}",
             "font-src 'self' data: https://fonts.gstatic.com",
             "img-src 'self' data: blob: https:",
             'frame-src https://www.google.com https://maps.google.com https://*.google.com https://*.google.co.id',
-            "connect-src 'self'",
+            "connect-src 'self'{$viteConnect}",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
