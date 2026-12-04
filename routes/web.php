@@ -1,18 +1,22 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GaleriController;
+use App\Http\Controllers\Admin\LapanganController;
 use App\Http\Controllers\Admin\PosController;
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ScheduleController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\TestimoniController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Public\LandingController;
 use App\Http\Controllers\Public\PublicBookingController;
 use App\Http\Controllers\Public\PublicScheduleController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
@@ -63,17 +67,37 @@ Route::prefix('admin')->middleware(['auth', 'active.staff'])->group(function ():
         Route::get('/reports/csv', [ReportController::class, 'csv'])->name('admin.reports.csv');
     });
 
-    Route::get('/settings', function (Request $request) {
-        $tab = (string) $request->query('tab', 'umum');
-        if ($tab === 'staf') {
-            Gate::authorize('manage-staff');
-        } elseif ($tab === 'log') {
-            Gate::authorize('view-logs');
-        }
+    Route::middleware('can:manage-settings')->prefix('settings')->group(function (): void {
+        Route::get('/', [SettingController::class, 'index'])->name('admin.settings.index');
+        Route::put('/umum', [SettingController::class, 'updateUmum'])->name('admin.settings.umum');
+        Route::post('/logo', [SettingController::class, 'uploadLogo'])->name('admin.settings.logo');
+        Route::post('/qris', [SettingController::class, 'uploadQris'])->name('admin.settings.qris');
+        Route::put('/konten', [SettingController::class, 'updateKonten'])->name('admin.settings.konten');
+        Route::post('/hero', [SettingController::class, 'uploadHero'])->name('admin.settings.hero');
 
-        return view('admin.placeholder', [
-            'title' => 'Pengaturan Sistem',
-            'description' => 'Pengaturan umum, lapangan, staf, galeri, testimoni, konten, dan log aktivitas.',
-        ]);
-    })->middleware('can:manage-settings')->name('admin.settings.index');
+        Route::post('/lapangan', [LapanganController::class, 'store'])->name('admin.settings.lapangan.store');
+        Route::put('/lapangan/{lapangan}', [LapanganController::class, 'update'])->name('admin.settings.lapangan.update');
+        Route::delete('/lapangan/{lapangan}', [LapanganController::class, 'destroy'])->name('admin.settings.lapangan.destroy');
+        Route::patch('/lapangan/{lapangan}/maintenance', [LapanganController::class, 'maintenance'])->name('admin.settings.lapangan.maintenance');
+        Route::patch('/lapangan/{lapangan}/aktifkan', [LapanganController::class, 'aktifkan'])->name('admin.settings.lapangan.aktifkan');
+
+        Route::post('/galeri', [GaleriController::class, 'store'])->name('admin.settings.galeri.store');
+        Route::put('/galeri/{galeri}', [GaleriController::class, 'update'])->name('admin.settings.galeri.update');
+        Route::delete('/galeri/{galeri}', [GaleriController::class, 'destroy'])->name('admin.settings.galeri.destroy');
+
+        Route::post('/testimoni', [TestimoniController::class, 'store'])->name('admin.settings.testimoni.store');
+        Route::put('/testimoni/{testimoni}', [TestimoniController::class, 'update'])->name('admin.settings.testimoni.update');
+        Route::delete('/testimoni/{testimoni}', [TestimoniController::class, 'destroy'])->name('admin.settings.testimoni.destroy');
+
+        Route::middleware('can:manage-staff')->group(function (): void {
+            Route::post('/staf', [StaffController::class, 'store'])->name('admin.settings.staf.store');
+            Route::patch('/staf/{user}/status', [StaffController::class, 'toggleStatus'])->name('admin.settings.staf.status');
+            Route::patch('/staf/{user}/must-change', [StaffController::class, 'toggleMustChange'])->name('admin.settings.staf.must-change');
+            Route::post('/staf/{user}/reset-password', [StaffController::class, 'resetPassword'])->name('admin.settings.staf.reset-password');
+        });
+
+        Route::get('/log', [ActivityLogController::class, 'index'])
+            ->middleware('can:view-logs')
+            ->name('admin.settings.log');
+    });
 });
