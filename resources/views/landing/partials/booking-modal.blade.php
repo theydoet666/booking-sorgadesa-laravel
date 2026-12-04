@@ -16,7 +16,7 @@
     x-on:keydown.escape.window="close()"
     x-show="isOpen"
     x-cloak
-    class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+    class="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end"
     role="dialog"
     aria-modal="true"
 >
@@ -25,38 +25,28 @@
     <div
         x-show="isOpen"
         x-transition:enter="transition ease-out duration-200"
-        x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95"
-        x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-        class="relative z-10 w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-shuttle-cream border border-chalk-line shadow-2xl p-5 sm:p-6"
+        x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:translate-x-full"
+        x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 translate-y-0 sm:translate-x-0"
+        x-transition:leave-end="opacity-0 translate-y-8 sm:translate-y-0 sm:translate-x-full"
+        class="relative z-10 w-full sm:w-[460px] max-h-[92vh] sm:max-h-full h-auto sm:h-full overflow-y-auto rounded-t-3xl sm:rounded-none sm:rounded-l-3xl bg-shuttle-cream border-l border-chalk-line shadow-2xl p-5 sm:p-6"
     >
         <div class="mx-auto mb-3 h-1.5 w-12 rounded-full bg-status-inactive/60 sm:hidden"></div>
 
         <!-- Form View -->
-        <div x-show="!successData">
-            <div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-chalk-line">
+        <div x-show="!successData" class="space-y-4">
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-chalk-line">
                 <div>
-                    <span class="text-[10px] font-semibold uppercase tracking-widest text-rattan-gold">Reservasi Lapangan</span>
-                    <h3 class="font-serif text-xl font-bold text-court-green">Detail Pemesanan</h3>
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-rattan-gold">Checkout Cepat</span>
+                    <h3 class="font-serif text-xl font-bold text-court-green">Booking Lapangan</h3>
                 </div>
                 <button type="button" @click="close()" class="rounded-xl p-1.5 text-net-charcoal/70 hover:bg-chalk-line" aria-label="Tutup">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Ticket Preview Header -->
-            <div class="mb-4 rounded-2xl border border-dashed border-rattan-gold/50 bg-white/80 p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <p class="text-[11px] uppercase tracking-wider text-net-charcoal/60">Ringkasan Slot</p>
-                    <p class="font-serif text-sm font-bold text-court-green" x-text="selectedCourtName + ' · ' + formatIndonesianDate(form.tanggal)"></p>
-                    <p class="font-mono text-xs text-rattan-gold font-semibold" x-text="form.jam_mulai + ' - ' + form.jam_selesai + ' (' + durationText + ')'"></p>
-                </div>
-                <div class="text-right">
-                    <p class="text-[11px] text-net-charcoal/60">Total Biaya</p>
-                    <p class="font-mono text-lg font-bold text-court-green" x-text="formatRp(liveTotal)"></p>
-                </div>
-            </div>
-
-            <div x-show="errorMsg" x-cloak class="mb-4 rounded-xl border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger" x-text="errorMsg"></div>
+            <div x-show="errorMsg" x-cloak class="rounded-xl border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger" x-text="errorMsg"></div>
 
             <form @submit.prevent="submit()" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -69,7 +59,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Tanggal Main</label>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Tanggal</label>
                         <input type="date" x-model="form.tanggal" :min="todayWita" :max="maxDateWita || null" required class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2.5 text-sm font-mono focus:border-court-green focus:outline-none">
                     </div>
                 </div>
@@ -83,9 +73,8 @@
                     </select>
                 </div>
 
-                <!-- Pill Jam Selesai -->
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1.5">Pilih Durasi / Jam Selesai</label>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1.5">Durasi / Jam Selesai</label>
                     <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1">
                         <template x-for="opt in endTimePillOptions" :key="opt.time">
                             <button
@@ -115,6 +104,18 @@
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Catatan (Opsional)</label>
                     <input type="text" x-model="form.catatan" maxlength="500" placeholder="Misal: sewa raket 2, butuh kok" class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2.5 text-sm focus:border-court-green focus:outline-none">
+                </div>
+
+                <!-- Struk Digital Breakdown -->
+                <div class="rounded-2xl bg-court-green text-shuttle-cream p-4 space-y-2 text-xs">
+                    <div class="flex justify-between text-shuttle-cream/80">
+                        <span x-text="selectedCourtName + ' (' + formatRp(selectedCourtPrice) + '/jam)'"></span>
+                        <span class="font-mono" x-text="'× ' + durationText"></span>
+                    </div>
+                    <div class="flex justify-between items-center pt-2 border-t border-white/15">
+                        <span class="font-semibold text-sm">Total Bayar</span>
+                        <span class="font-mono text-xl font-bold text-smash-lime" x-text="formatRp(liveTotal)"></span>
+                    </div>
                 </div>
 
                 <!-- Payment Tabs -->
@@ -183,7 +184,7 @@
         </div>
 
         <!-- Success Screen -->
-        <div x-show="successData" x-cloak class="text-center space-y-4 py-2">
+        <div x-show="successData" x-cloak class="text-center space-y-4 py-6">
             <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-smash-lime/40 text-court-green">
                 <i data-lucide="check-circle-2" class="w-8 h-8"></i>
             </div>
@@ -211,17 +212,17 @@
                 </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <div class="flex flex-col gap-2.5 pt-2">
                 <a
                     :href="successData?.wa_link"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="flex-1 rounded-xl bg-[#25D366] px-5 py-3 text-sm font-semibold text-white hover:opacity-90 transition inline-flex items-center justify-center gap-2 shadow-sm"
+                    class="w-full rounded-xl bg-[#25D366] px-5 py-3 text-sm font-semibold text-white hover:opacity-90 transition inline-flex items-center justify-center gap-2 shadow-sm"
                 >
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
                     <span>Konfirmasi via WhatsApp</span>
                 </a>
-                <button type="button" @click="close()" class="rounded-xl border border-chalk-line px-4 py-3 text-sm font-medium hover:bg-chalk-line">
+                <button type="button" @click="close()" class="w-full rounded-xl border border-chalk-line px-4 py-3 text-sm font-medium hover:bg-chalk-line">
                     Selesai
                 </button>
             </div>

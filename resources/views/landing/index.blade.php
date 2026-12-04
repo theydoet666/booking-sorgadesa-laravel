@@ -38,7 +38,7 @@
 </head>
 <body class="min-h-screen bg-shuttle-cream text-net-charcoal antialiased pb-24 md:pb-0">
     <!-- Top Navbar -->
-    <header class="sticky top-0 z-40 border-b border-chalk-line/80 bg-shuttle-cream/85 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-chalk-line/80 bg-shuttle-cream/90 backdrop-blur-md">
         <div class="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <a href="#beranda" class="flex items-center gap-2.5 min-w-0">
                 @if (!empty($settings['logo_url']))
@@ -50,8 +50,8 @@
             </a>
 
             <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-net-charcoal/80">
-                <a href="#lapangan" class="hover:text-court-green transition">Lapangan</a>
                 <a href="#jadwal" class="hover:text-court-green transition">Jadwal</a>
+                <a href="#lapangan" class="hover:text-court-green transition">Lapangan</a>
                 <a href="#galeri" class="hover:text-court-green transition">Galeri</a>
                 <a href="#testimoni" class="hover:text-court-green transition">Testimoni</a>
                 <a href="#kontak" class="hover:text-court-green transition">Kontak</a>
@@ -69,118 +69,62 @@
         </div>
     </header>
 
-    <!-- Editorial Resort Club Hero -->
+    <!-- Compact Matchday Hero (Above-the-Fold Grid) -->
     <section id="beranda" class="relative overflow-hidden bg-court-green text-shuttle-cream">
         @if (!empty($settings['hero_bg_image']))
-            <img src="{{ $settings['hero_bg_image'] }}" alt="{{ $settings['nama_desa'] }}" class="absolute inset-0 h-full w-full object-cover opacity-25">
+            <img src="{{ $settings['hero_bg_image'] }}" alt="{{ $settings['nama_desa'] }}" class="absolute inset-0 h-full w-full object-cover opacity-20">
         @endif
-        <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(circle at 82% 18%, rgba(201,219,74,0.22), transparent 45%), radial-gradient(circle at 12% 85%, rgba(185,139,78,0.28), transparent 45%);"></div>
+        <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(circle at 85% 20%, rgba(201,219,74,0.2), transparent 45%);"></div>
 
-        <div class="relative mx-auto max-w-6xl px-4 sm:px-6 pt-14 pb-20 sm:pt-20 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-7 space-y-5">
+        <div class="relative mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-2 rounded-full bg-smash-lime/20 border border-smash-lime/40 px-3.5 py-1 text-xs font-semibold tracking-wider text-smash-lime uppercase">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-smash-lime/20 border border-smash-lime/40 px-3 py-0.5 text-[11px] font-semibold tracking-wider text-smash-lime uppercase">
                         {{ $settings['hero_badge'] }}
                     </span>
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-shuttle-cream/90">
-                        <span class="h-2 w-2 rounded-full bg-smash-lime animate-pulse"></span>
-                        Buka Hari Ini
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-shuttle-cream/90">
+                        <span class="h-1.5 w-1.5 rounded-full bg-smash-lime animate-pulse"></span>
+                        {{ $settings['jam_operasional'] }}
                     </span>
                 </div>
 
-                <h1 class="font-serif text-3xl sm:text-5xl lg:text-[3.25rem] font-bold leading-[1.12] text-shuttle-cream">
+                <h1 class="font-serif text-2xl sm:text-4xl font-bold leading-tight text-shuttle-cream">
                     {{ $settings['hero_title'] }}
                 </h1>
-                <p class="text-sm sm:text-base text-shuttle-cream/85 max-w-xl leading-relaxed">
+                <p class="text-xs sm:text-sm text-shuttle-cream/85 leading-relaxed">
                     {{ $settings['hero_desc'] }}
                 </p>
-
-                <div class="flex flex-wrap items-center gap-3 pt-1">
-                    <button type="button" x-data @click="$dispatch('open-booking', {})" class="rounded-xl bg-smash-lime px-6 py-3 text-sm font-bold text-net-charcoal hover:brightness-95 transition inline-flex items-center gap-2 shadow-lg">
-                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                        <span>Pesan Lapangan</span>
-                    </button>
-                    <a href="#jadwal" class="rounded-xl border border-white/25 bg-white/10 backdrop-blur-sm px-5 py-3 text-sm font-semibold text-shuttle-cream hover:bg-white/20 transition">
-                        Cek Jadwal Kosong
-                    </a>
-                </div>
             </div>
 
-            <div class="lg:col-span-5">
-                <div class="rounded-3xl border border-white/15 bg-white/10 backdrop-blur-md p-6 sm:p-7 space-y-4 shadow-2xl">
-                    <span class="inline-block rounded-full bg-rattan-gold/30 px-3 py-1 text-[11px] font-semibold tracking-wider text-smash-lime uppercase">
-                        {{ $settings['hero_sub_badge'] }}
-                    </span>
-                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-white">{{ $settings['hero_sub_title'] }}</h2>
-                    <div class="space-y-3 text-sm text-shuttle-cream/90 pt-3 border-t border-white/15">
-                        <div class="flex items-center gap-3">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-smash-lime shrink-0">
-                                <i data-lucide="clock" class="w-4 h-4"></i>
-                            </span>
-                            <div>
-                                <p class="text-[11px] text-shuttle-cream/65">Jam Operasional</p>
-                                <p class="font-mono font-semibold">{{ $settings['jam_operasional'] }}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-smash-lime shrink-0 mt-0.5">
-                                <i data-lucide="map-pin" class="w-4 h-4"></i>
-                            </span>
-                            <div>
-                                <p class="text-[11px] text-shuttle-cream/65">Lokasi GOR</p>
-                                <p class="leading-snug">{{ $settings['alamat'] }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="flex flex-wrap lg:flex-col items-stretch sm:items-center lg:items-end gap-2.5 shrink-0">
+                <button type="button" x-data @click="$dispatch('open-booking', {})" class="rounded-xl bg-smash-lime px-5 py-3 text-sm font-bold text-net-charcoal hover:brightness-95 transition inline-flex items-center justify-center gap-2 shadow-lg">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    <span>Pesan Lapangan</span>
+                </button>
+                <span class="text-[11px] text-shuttle-cream/75 flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-smash-lime"></i>
+                    {{ $settings['alamat'] }}
+                </span>
             </div>
         </div>
     </section>
 
-    <!-- Floating Quick-Booking Bar -->
-    <div class="relative z-20 mx-auto max-w-5xl px-4 sm:px-6 -mt-8" x-data="{ qDate: @js($todayWita), qCourt: @js($lapanganAktif->first()?->id ?? '') }">
-        <div class="rounded-2xl border border-chalk-line bg-white/90 backdrop-blur-md p-3 sm:p-4 shadow-xl grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div class="sm:col-span-4">
-                <label class="block text-[10px] font-semibold uppercase tracking-wider text-net-charcoal/65 mb-1">Tanggal Bermain</label>
-                <input type="date" x-model="qDate" min="{{ $todayWita }}" @if ($maxDateWita !== '') max="{{ $maxDateWita }}" @endif class="w-full rounded-xl border border-chalk-line bg-shuttle-cream/60 px-3 py-2 text-sm font-mono focus:border-court-green focus:outline-none">
-            </div>
-            <div class="sm:col-span-5">
-                <label class="block text-[10px] font-semibold uppercase tracking-wider text-net-charcoal/65 mb-1">Pilih Lapangan</label>
-                <select x-model="qCourt" class="w-full rounded-xl border border-chalk-line bg-shuttle-cream/60 px-3 py-2 text-sm focus:border-court-green focus:outline-none">
-                    @foreach ($lapanganAktif as $lap)
-                        <option value="{{ $lap->id }}">{{ $lap->nama_lapangan }} — Rp {{ \App\Support\Rupiah::format($lap->harga_per_jam) }}/jam</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="sm:col-span-3">
-                <button
-                    type="button"
-                    @click="$dispatch('open-booking', { lapangan_id: qCourt, tanggal: qDate })"
-                    class="w-full rounded-xl bg-court-green px-4 py-2.5 text-sm font-semibold text-shuttle-cream hover:bg-court-green/90 transition flex items-center justify-center gap-1.5"
-                >
-                    <span>Pesan Cepat</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
-            </div>
-        </div>
-    </div>
+    <!-- Jadwal Grid Langsung di Layar Pertama -->
+    @include('landing.partials.scoreboard-grid')
 
     <!-- Lapangan Section -->
-    <section id="lapangan" class="py-12 sm:py-16 scroll-mt-20">
+    <section id="lapangan" class="py-10 sm:py-14 bg-chalk-line/40 scroll-mt-20">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-rattan-gold/15 px-3 py-1 text-xs font-semibold tracking-wider text-[#7A5423] uppercase">
-                        {{ $settings['court_badge'] }}
-                    </span>
-                    <h2 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-court-green">{{ $settings['court_title'] }}</h2>
-                </div>
-                <a href="#jadwal" class="text-xs font-semibold text-court-green hover:text-rattan-gold transition">Lihat Kalender Slot &rarr;</a>
+            <div class="mb-6">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-rattan-gold/15 px-3 py-1 text-xs font-semibold tracking-wider text-[#7A5423] uppercase">
+                    {{ $settings['court_badge'] }}
+                </span>
+                <h2 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-court-green">{{ $settings['court_title'] }}</h2>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 @forelse ($lapangan as $lap)
-                    <x-glass-card class="flex flex-col justify-between gap-4 hover:shadow-md hover:-translate-y-0.5 transition duration-200 border-t-4 {{ $lap->status === \App\Enums\StatusLapangan::Aktif ? 'border-t-court-green' : 'border-t-status-pending' }}">
+                    <x-glass-card class="flex flex-col justify-between gap-4 hover:shadow-md transition">
                         <div>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-mono text-xs font-semibold text-rattan-gold">{{ $lap->kode_lapangan }}</span>
@@ -215,13 +159,10 @@
         </div>
     </section>
 
-    <!-- Jadwal Grid Section -->
-    @include('landing.partials.scoreboard-grid')
-
-    <!-- Galeri Bento Section + Lightbox -->
-    <section id="galeri" class="py-12 sm:py-16 scroll-mt-20" x-data="{ lightbox: null }">
+    <!-- Galeri Section -->
+    <section id="galeri" class="py-10 sm:py-14 scroll-mt-20" x-data="{ lightbox: null }">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="mb-8">
+            <div class="mb-6">
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-court-green/10 px-3 py-1 text-xs font-semibold tracking-wider text-court-green uppercase">
                     {{ $settings['gallery_badge'] }}
                 </span>
@@ -229,17 +170,17 @@
             </div>
 
             @if ($galeri->isNotEmpty())
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 auto-rows-[160px] sm:auto-rows-[190px]">
-                    @foreach ($galeri as $idx => $foto)
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                    @foreach ($galeri as $foto)
                         <button
                             type="button"
                             @click="lightbox = { url: @js($foto->url_foto), judul: @js($foto->judul ?? 'Galeri Sorga Desa Belega') }"
-                            class="group relative overflow-hidden rounded-2xl border border-chalk-line bg-white shadow-sm text-left {{ $idx === 0 && $galeri->count() >= 3 ? 'col-span-2 row-span-2' : '' }}"
+                            class="group relative overflow-hidden rounded-2xl border border-chalk-line bg-white shadow-sm aspect-[4/3] text-left"
                         >
                             <img src="{{ $foto->url_foto }}" alt="{{ $foto->judul ?? 'Galeri Sorga Desa Belega' }}" loading="lazy" class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
                             @if ($foto->judul)
-                                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-net-charcoal/80 to-transparent p-3.5">
-                                    <p class="text-xs sm:text-sm font-medium text-white truncate">{{ $foto->judul }}</p>
+                                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-net-charcoal/80 to-transparent p-3">
+                                    <p class="text-xs font-medium text-white truncate">{{ $foto->judul }}</p>
                                 </div>
                             @endif
                         </button>
@@ -250,7 +191,6 @@
             @endif
         </div>
 
-        <!-- Lightbox -->
         <div x-show="lightbox" x-cloak @click="lightbox = null" @keydown.escape.window="lightbox = null" class="fixed inset-0 z-50 flex items-center justify-center bg-net-charcoal/85 backdrop-blur-xs p-4">
             <div class="relative max-w-3xl w-full" @click.stop>
                 <img :src="lightbox?.url" :alt="lightbox?.judul" class="w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl">
@@ -260,9 +200,9 @@
     </section>
 
     <!-- Testimoni Carousel Section -->
-    <section id="testimoni" class="py-12 sm:py-16 bg-chalk-line/55 scroll-mt-20">
+    <section id="testimoni" class="py-10 sm:py-14 bg-chalk-line/55 scroll-mt-20">
         <div class="mx-auto max-w-6xl px-4 sm:px-6" x-data="{ offset: 0, total: {{ $testimoni->count() }} }">
-            <div class="flex items-end justify-between gap-4 mb-8">
+            <div class="flex items-end justify-between gap-4 mb-6">
                 <div>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-rattan-gold/15 px-3 py-1 text-xs font-semibold tracking-wider text-[#7A5423] uppercase">
                         {{ $settings['testimonial_badge'] }}
@@ -284,7 +224,7 @@
             @if ($testimoni->isNotEmpty())
                 <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach ($testimoni as $item)
-                        <x-glass-card class="flex flex-col justify-between gap-4 relative">
+                        <x-glass-card class="flex flex-col justify-between gap-3">
                             <div>
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-0.5 text-status-pending">
@@ -294,9 +234,7 @@
                                     </div>
                                     <x-badge variant="gold">{{ $item->platform->value }}</x-badge>
                                 </div>
-                                <p class="mt-3 text-xs sm:text-sm text-net-charcoal/85 leading-relaxed">
-                                    <span class="font-serif text-xl text-rattan-gold/70 leading-none mr-1">&ldquo;</span>{{ $item->komentar }}<span class="font-serif text-xl text-rattan-gold/70 leading-none ml-0.5">&rdquo;</span>
-                                </p>
+                                <p class="mt-3 text-xs sm:text-sm text-net-charcoal/85 leading-relaxed">"{{ $item->komentar }}"</p>
                             </div>
                             <div class="flex items-center gap-2.5 pt-3 border-t border-chalk-line">
                                 @if ($item->avatar_url)
@@ -318,7 +256,7 @@
     </section>
 
     <!-- Kontak & Peta Section -->
-    <section id="kontak" class="py-12 sm:py-16 scroll-mt-20">
+    <section id="kontak" class="py-10 sm:py-14 scroll-mt-20">
         <div class="mx-auto max-w-6xl px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             <div class="lg:col-span-5">
                 <x-glass-card class="h-full flex flex-col justify-between gap-6">
@@ -369,11 +307,11 @@
             </div>
 
             <div class="lg:col-span-7">
-                <div class="h-full min-h-[320px] overflow-hidden rounded-3xl border border-chalk-line shadow-sm bg-white">
+                <div class="h-full min-h-[300px] overflow-hidden rounded-3xl border border-chalk-line shadow-sm bg-white">
                     <iframe
                         src="{{ $settings['google_maps_iframe'] }}"
                         title="Lokasi {{ $settings['nama_desa'] }}"
-                        class="h-full w-full min-h-[320px] border-0"
+                        class="h-full w-full min-h-[300px] border-0"
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade"
                     ></iframe>
@@ -439,6 +377,7 @@
                 selectedDate: cfg.initialDate,
                 jamBuka: cfg.jamBuka,
                 jamTutup: cfg.jamTutup,
+                timeFilter: 'all',
                 courts: [],
                 bookings: [],
                 closedIds: [],
@@ -469,6 +408,16 @@
                         out.push(toHhmm(m));
                     }
                     return out;
+                },
+                get filteredSlots() {
+                    if (this.timeFilter === 'all') return this.slots;
+                    return this.slots.filter(s => {
+                        const m = toMin(s);
+                        if (this.timeFilter === 'pagi') return m < 12 * 60;
+                        if (this.timeFilter === 'siang') return m >= 12 * 60 && m < 17 * 60;
+                        if (this.timeFilter === 'malam') return m >= 17 * 60;
+                        return true;
+                    });
                 },
                 init() {
                     this.fetchSchedule();
@@ -563,6 +512,10 @@
                     const c = this.courts.find(c => Number(c.id) === Number(this.form.lapangan_id));
                     return c ? c.nama : 'Lapangan';
                 },
+                get selectedCourtPrice() {
+                    const c = this.courts.find(c => Number(c.id) === Number(this.form.lapangan_id));
+                    return c ? c.harga_per_jam : 0;
+                },
                 get startTimeOptions() {
                     const out = [];
                     const start = toMin(cfg.jamBuka);
@@ -582,10 +535,8 @@
                     return out;
                 },
                 get liveTotal() {
-                    const court = this.courts.find(c => Number(c.id) === Number(this.form.lapangan_id));
-                    if (!court) return 0;
                     const dur = (toMin(this.form.jam_selesai) - toMin(this.form.jam_mulai)) / 60;
-                    return Math.max(0, dur * court.harga_per_jam);
+                    return Math.max(0, dur * this.selectedCourtPrice);
                 },
                 get durationText() {
                     const dur = (toMin(this.form.jam_selesai) - toMin(this.form.jam_mulai)) / 60;
