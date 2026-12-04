@@ -10,13 +10,17 @@ use App\Http\Requests\PublicBookingRequest;
 use App\Models\Lapangan;
 use App\Services\BookingService;
 use App\Services\DTO\NewBooking;
+use App\Services\WhatsAppService;
 use App\Support\WaLink;
 use Illuminate\Http\JsonResponse;
 
 class PublicBookingController extends Controller
 {
-    public function store(PublicBookingRequest $request, BookingService $bookingService): JsonResponse
-    {
+    public function store(
+        PublicBookingRequest $request,
+        BookingService $bookingService,
+        WhatsAppService $whatsAppService,
+    ): JsonResponse {
         $cooldownSeconds = (int) config('sorga.public_booking_cooldown_seconds', 15);
         $lastAt = (int) $request->session()->get('last_public_booking_at', 0);
         $elapsed = now()->timestamp - $lastAt;
@@ -58,6 +62,8 @@ class PublicBookingController extends Controller
         $request->session()->put('last_public_booking_at', now()->timestamp);
 
         $lapangan = Lapangan::query()->findOrFail($booking->lapangan_id);
+
+        $whatsAppService->sendNewBookingNotification($booking, $lapangan->nama_lapangan);
 
         return response()->json([
             'kode_booking' => $booking->kode_booking,

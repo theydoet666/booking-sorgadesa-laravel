@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'fonnte' => [
+        'enabled' => (bool) env('FONNTE_ENABLED', false),
+        'token' => (string) env('FONNTE_TOKEN', ''),
+        'endpoint' => (string) env('FONNTE_ENDPOINT', 'https://api.fonnte.com/send'),
+        'target' => (string) env('FONNTE_TARGET', ''),
+        'timeout' => (int) env('FONNTE_TIMEOUT', 5),
+    ],
+
 ];
