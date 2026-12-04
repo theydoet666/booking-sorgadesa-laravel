@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PosController;
+use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
@@ -46,16 +48,13 @@ Route::prefix('admin')->middleware(['auth', 'active.staff'])->group(function ():
         Route::post('/schedules/generate', [ScheduleController::class, 'generate'])->name('admin.schedules.generate');
     });
 
-    Route::get('/pos', function (Request $request) {
-        if ($request->query('tab') === 'inventaris') {
-            Gate::authorize('manage-products');
-        }
-
-        return view('admin.placeholder', [
-            'title' => 'Point of Sale (POS)',
-            'description' => 'Kasir penjualan perlengkapan/minuman dan inventaris stok.',
-        ]);
-    })->name('admin.pos.index');
+    Route::get('/pos', [PosController::class, 'index'])->name('admin.pos.index');
+    Route::post('/pos/checkout', [PosController::class, 'checkout'])->name('admin.pos.checkout');
+    Route::middleware('can:manage-products')->group(function (): void {
+        Route::post('/pos/produk', [ProdukController::class, 'store'])->name('admin.pos.produk.store');
+        Route::put('/pos/produk/{produk}', [ProdukController::class, 'update'])->name('admin.pos.produk.update');
+        Route::delete('/pos/produk/{produk}', [ProdukController::class, 'destroy'])->name('admin.pos.produk.destroy');
+    });
 
     Route::get('/reports', fn () => view('admin.placeholder', [
         'title' => 'Laporan Keuangan',
