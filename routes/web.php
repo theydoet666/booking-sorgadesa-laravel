@@ -2,11 +2,19 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Public\PublicBookingController;
+use App\Http\Controllers\Public\PublicScheduleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'))->name('landing');
+Route::get('/api/jadwal', [PublicScheduleController::class, 'index'])
+    ->middleware('throttle:public-schedule')
+    ->name('api.jadwal');
+Route::post('/booking', [PublicBookingController::class, 'store'])
+    ->middleware('throttle:public-booking')
+    ->name('booking.store');
 
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'attempt'])->name('login.attempt');
