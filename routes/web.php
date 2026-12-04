@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Public\LandingController;
@@ -36,10 +37,14 @@ Route::prefix('admin')->middleware(['auth', 'active.staff'])->group(function ():
     Route::patch('/bookings/{booking}/status', [BookingController::class, 'transition'])->name('admin.bookings.status');
     Route::patch('/bookings/{booking}/pembayaran', [BookingController::class, 'updatePayment'])->name('admin.bookings.payment');
 
-    Route::get('/schedules', fn () => view('admin.placeholder', [
-        'title' => 'Jadwal Rutin Member',
-        'description' => 'Pengelolaan jadwal langganan mingguan dan generator slot.',
-    ]))->name('admin.schedules.index');
+    Route::get('/schedules', [ScheduleController::class, 'index'])->name('admin.schedules.index');
+    Route::middleware('can:manage-schedules')->group(function (): void {
+        Route::post('/schedules', [ScheduleController::class, 'store'])->name('admin.schedules.store');
+        Route::put('/schedules/{jadwal}', [ScheduleController::class, 'update'])->name('admin.schedules.update');
+        Route::patch('/schedules/{jadwal}/toggle', [ScheduleController::class, 'toggle'])->name('admin.schedules.toggle');
+        Route::delete('/schedules/{jadwal}', [ScheduleController::class, 'destroy'])->name('admin.schedules.destroy');
+        Route::post('/schedules/generate', [ScheduleController::class, 'generate'])->name('admin.schedules.generate');
+    });
 
     Route::get('/pos', function (Request $request) {
         if ($request->query('tab') === 'inventaris') {
