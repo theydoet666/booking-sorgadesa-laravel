@@ -27,7 +27,7 @@
         x-transition:enter="transition ease-out duration-200"
         x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95"
         x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
-        class="relative z-10 w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-shuttle-cream border border-chalk-line shadow-2xl p-5 sm:p-6"
+        class="relative z-10 w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-shuttle-cream border border-chalk-line shadow-2xl p-5 sm:p-6"
     >
         <div class="mx-auto mb-3 h-1.5 w-12 rounded-full bg-status-inactive/60 sm:hidden"></div>
 
@@ -35,12 +35,25 @@
         <div x-show="!successData">
             <div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-chalk-line">
                 <div>
-                    <h3 class="font-serif text-xl font-bold text-court-green">Pesan Lapangan</h3>
-                    <p class="text-xs text-net-charcoal/70">Isi data pemesanan, lalu lakukan pembayaran manual.</p>
+                    <span class="text-[10px] font-semibold uppercase tracking-widest text-rattan-gold">Reservasi Lapangan</span>
+                    <h3 class="font-serif text-xl font-bold text-court-green">Detail Pemesanan</h3>
                 </div>
-                <button type="button" @click="close()" class="rounded-lg p-1.5 text-net-charcoal/70 hover:bg-chalk-line" aria-label="Tutup">
+                <button type="button" @click="close()" class="rounded-xl p-1.5 text-net-charcoal/70 hover:bg-chalk-line" aria-label="Tutup">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
+            </div>
+
+            <!-- Ticket Preview Header -->
+            <div class="mb-4 rounded-2xl border border-dashed border-rattan-gold/50 bg-white/80 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-net-charcoal/60">Ringkasan Slot</p>
+                    <p class="font-serif text-sm font-bold text-court-green" x-text="selectedCourtName + ' · ' + formatIndonesianDate(form.tanggal)"></p>
+                    <p class="font-mono text-xs text-rattan-gold font-semibold" x-text="form.jam_mulai + ' - ' + form.jam_selesai + ' (' + durationText + ')'"></p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[11px] text-net-charcoal/60">Total Biaya</p>
+                    <p class="font-mono text-lg font-bold text-court-green" x-text="formatRp(liveTotal)"></p>
+                </div>
             </div>
 
             <div x-show="errorMsg" x-cloak class="mb-4 rounded-xl border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger" x-text="errorMsg"></div>
@@ -56,27 +69,35 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Tanggal</label>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Tanggal Main</label>
                         <input type="date" x-model="form.tanggal" :min="todayWita" :max="maxDateWita || null" required class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2.5 text-sm font-mono focus:border-court-green focus:outline-none">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Jam Mulai</label>
-                        <select x-model="form.jam_mulai" @change="syncEndTime()" required class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2.5 text-sm font-mono focus:border-court-green focus:outline-none">
-                            <template x-for="t in startTimeOptions" :key="t">
-                                <option :value="t" x-text="t"></option>
-                            </template>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Jam Selesai</label>
-                        <select x-model="form.jam_selesai" required class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2.5 text-sm font-mono focus:border-court-green focus:outline-none">
-                            <template x-for="t in endTimeOptions" :key="t">
-                                <option :value="t" x-text="t"></option>
-                            </template>
-                        </select>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Jam Mulai</label>
+                    <select x-model="form.jam_mulai" @change="syncEndTime()" required class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2.5 text-sm font-mono focus:border-court-green focus:outline-none">
+                        <template x-for="t in startTimeOptions" :key="t">
+                            <option :value="t" x-text="t"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <!-- Pill Jam Selesai -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1.5">Pilih Durasi / Jam Selesai</label>
+                    <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1">
+                        <template x-for="opt in endTimePillOptions" :key="opt.time">
+                            <button
+                                type="button"
+                                @click="form.jam_selesai = opt.time"
+                                :class="form.jam_selesai === opt.time
+                                    ? 'bg-court-green text-shuttle-cream border-court-green shadow-xs'
+                                    : 'bg-white text-net-charcoal border-chalk-line hover:border-court-green/50'"
+                                class="rounded-full border px-3 py-1.5 text-xs font-mono font-semibold transition"
+                                x-text="opt.label"
+                            ></button>
+                        </template>
                     </div>
                 </div>
 
@@ -96,22 +117,13 @@
                     <input type="text" x-model="form.catatan" maxlength="500" placeholder="Misal: sewa raket 2, butuh kok" class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2.5 text-sm focus:border-court-green focus:outline-none">
                 </div>
 
-                <!-- Live Total -->
-                <div class="rounded-2xl bg-court-green text-shuttle-cream p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-shuttle-cream/75">Estimasi Total Biaya</p>
-                        <p class="text-xs font-mono text-smash-lime" x-text="durationText"></p>
-                    </div>
-                    <p class="font-mono text-2xl font-bold text-smash-lime" x-text="formatRp(liveTotal)"></p>
-                </div>
-
                 <!-- Payment Tabs -->
-                <div class="rounded-2xl border border-chalk-line bg-white/80 p-4">
-                    <div class="flex gap-2 mb-3">
-                        <button type="button" @click="payTab = 'transfer'" :class="payTab === 'transfer' ? 'bg-court-green text-shuttle-cream' : 'bg-chalk-line text-net-charcoal'" class="flex-1 rounded-xl py-2 text-xs font-semibold transition">
+                <div class="rounded-2xl border border-chalk-line bg-white/85 p-4">
+                    <div class="flex gap-1.5 rounded-xl bg-chalk-line/70 p-1 mb-3">
+                        <button type="button" @click="payTab = 'transfer'" :class="payTab === 'transfer' ? 'bg-court-green text-shuttle-cream shadow-xs' : 'text-net-charcoal'" class="flex-1 rounded-lg py-2 text-xs font-semibold transition">
                             Transfer Bank
                         </button>
-                        <button type="button" @click="payTab = 'qris'" :class="payTab === 'qris' ? 'bg-court-green text-shuttle-cream' : 'bg-chalk-line text-net-charcoal'" class="flex-1 rounded-xl py-2 text-xs font-semibold transition">
+                        <button type="button" @click="payTab = 'qris'" :class="payTab === 'qris' ? 'bg-court-green text-shuttle-cream shadow-xs' : 'text-net-charcoal'" class="flex-1 rounded-lg py-2 text-xs font-semibold transition">
                             QRIS
                         </button>
                     </div>
@@ -125,7 +137,7 @@
                             <span class="text-net-charcoal/70">No. Rekening</span>
                             <div class="flex items-center gap-2">
                                 <span class="font-mono font-bold text-court-green">{{ $settings['nomor_rekening'] }}</span>
-                                <button type="button" @click="copyRekening(@js($settings['nomor_rekening']))" class="rounded-lg bg-chalk-line px-2 py-1 text-[11px] font-semibold hover:bg-smash-lime/50 transition">
+                                <button type="button" @click="copyRekening(@js($settings['nomor_rekening']))" class="rounded-lg bg-chalk-line px-2.5 py-1 text-[11px] font-semibold hover:bg-smash-lime/50 transition">
                                     <span x-text="copied ? 'Tersalin!' : 'Salin'"></span>
                                 </button>
                             </div>
@@ -160,7 +172,7 @@
                     <button
                         type="submit"
                         :disabled="submitting || cooldown > 0"
-                        class="flex-1 rounded-xl bg-court-green px-5 py-2.5 text-sm font-semibold text-shuttle-cream hover:bg-court-green/90 disabled:opacity-60 transition"
+                        class="flex-1 rounded-xl bg-court-green px-5 py-3 text-sm font-semibold text-shuttle-cream hover:bg-court-green/90 disabled:opacity-60 transition shadow-sm"
                     >
                         <span x-show="!submitting && cooldown === 0">Ajukan Booking Sekarang</span>
                         <span x-show="submitting" x-cloak>Memproses...</span>
@@ -180,10 +192,10 @@
                 <p class="mt-1 text-sm text-net-charcoal/75">Slot Anda berstatus <strong>Pending</strong> dan ditahan maksimal 2 jam.</p>
             </div>
 
-            <div class="rounded-2xl border border-chalk-line bg-white p-4 text-left text-sm space-y-2">
-                <div class="flex justify-between">
-                    <span class="text-net-charcoal/70">ID Booking</span>
-                    <span class="font-mono font-bold text-court-green" x-text="successData?.kode_booking"></span>
+            <div class="rounded-2xl border border-dashed border-rattan-gold/60 bg-white p-4 text-left text-sm space-y-2.5">
+                <div class="flex justify-between items-center pb-2 border-b border-chalk-line">
+                    <span class="text-xs uppercase tracking-wider text-net-charcoal/60">ID Booking</span>
+                    <span class="font-mono text-base font-bold text-court-green" x-text="successData?.kode_booking"></span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-net-charcoal/70">Lapangan</span>
@@ -204,7 +216,7 @@
                     :href="successData?.wa_link"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="flex-1 rounded-xl bg-[#25D366] px-5 py-3 text-sm font-semibold text-white hover:opacity-90 transition inline-flex items-center justify-center gap-2"
+                    class="flex-1 rounded-xl bg-[#25D366] px-5 py-3 text-sm font-semibold text-white hover:opacity-90 transition inline-flex items-center justify-center gap-2 shadow-sm"
                 >
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
                     <span>Konfirmasi via WhatsApp</span>
