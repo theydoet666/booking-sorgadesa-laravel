@@ -363,10 +363,16 @@
                         <div class="flex items-center gap-3 border-t-[3px] border-[var(--nb-ink)] pt-4">
                             <span class="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">Ikuti kami</span>
                             <a href="{{ $settings['sosmed_instagram'] }}" target="_blank" rel="noopener noreferrer" class="nb-icon-btn" aria-label="Instagram">
-                                <i data-lucide="instagram" class="h-4 w-4"></i>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true" focusable="false">
+                                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                                </svg>
                             </a>
                             <a href="{{ $settings['sosmed_facebook'] }}" target="_blank" rel="noopener noreferrer" class="nb-icon-btn" aria-label="Facebook">
-                                <i data-lucide="facebook" class="h-4 w-4"></i>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true" focusable="false">
+                                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                                </svg>
                             </a>
                             <a href="{{ $settings['sosmed_google_maps'] }}" target="_blank" rel="noopener noreferrer" class="nb-icon-btn" aria-label="Google Maps">
                                 <i data-lucide="map" class="h-4 w-4"></i>
