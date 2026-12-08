@@ -11,6 +11,7 @@
         <div class="flex justify-center -mt-7">
             <button
                 type="button"
+                x-data
                 @click="$dispatch('open-booking', {})"
                 class="flex h-14 w-14 items-center justify-center border-[3px] border-[var(--nb-ink)] bg-[var(--nb-lime)] shadow-[4px_4px_0_var(--nb-ink)] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 aria-label="Pesan Lapangan"
