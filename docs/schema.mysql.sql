@@ -124,7 +124,7 @@ CREATE TABLE `booking_terjadwal` (
   KEY `idx_jadwal_member` (`member_id`),
   KEY `idx_jadwal_lapangan` (`lapangan_id`),
   CONSTRAINT `fk_jadwal_member`   FOREIGN KEY (`member_id`)   REFERENCES `member`   (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_jadwal_lapangan` FOREIGN KEY (`lapangan_id`) REFERENCES `lapangan` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_jadwal_lapangan` FOREIGN KEY (`lapangan_id`) REFERENCES `lapangan` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `chk_jadwal_status`  CHECK (`status` IN ('Aktif','Nonaktif')),
   CONSTRAINT `chk_jadwal_jam`     CHECK (`jam_selesai` > `jam_mulai`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -302,7 +302,7 @@ Identitas bisnis member = `no_hp` (dinormalisasi). `firstOrCreate(['no_hp' => �
 | `id` | BIGINT UNSIGNED | PK | |
 | `kode_jadwal` | VARCHAR(20) | NN, UK | `SCH-` + 4–6 acak |
 | `member_id` | BIGINT UNSIGNED | NN, FK → `member.id` **ON DELETE CASCADE** | |
-| `lapangan_id` | BIGINT UNSIGNED | NN, FK → `lapangan.id` **ON DELETE CASCADE** | |
+| `lapangan_id` | BIGINT UNSIGNED | NN, FK → `lapangan.id` **ON DELETE RESTRICT** | Jadwal rutin harus dihapus/dipindahkan sebelum lapangan dihapus |
 | `hari` | VARCHAR(100) | NN | `Senin`…`Minggu`, daftar dipisah koma, atau `Setiap Hari` |
 | `jam_mulai` | TIME | NN | kelipatan 30 menit |
 | `jam_selesai` | TIME | NN, CHECK > `jam_mulai` | |

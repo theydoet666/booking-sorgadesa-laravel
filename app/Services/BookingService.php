@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Services\DTO\NewBooking;
 use App\Support\KodeGenerator;
 use App\Support\TimeSlots;
+use App\Support\UniqueRetry;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class BookingService
 
     public function create(NewBooking $in): Booking
     {
-        $booking = DB::transaction(function () use ($in): Booking {
+        $booking = UniqueRetry::run('uq_booking_kode', fn (): Booking => DB::transaction(function () use ($in): Booking {
             /** @var Lapangan $lap */
             $lap = Lapangan::query()->lockForUpdate()->findOrFail($in->lapanganId);
 
@@ -96,7 +97,7 @@ class BookingService
             $this->insertSlots($booking->id, $lap->id, $in->tanggal, $slots);
 
             return $booking;
-        }, 3);
+        }, 3));
 
         if ($in->source !== SumberBooking::Terjadwal) {
             $actor = $in->actorId !== null ? User::query()->find($in->actorId) : null;

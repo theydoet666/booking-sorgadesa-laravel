@@ -12,6 +12,7 @@ use App\Models\TransaksiPos;
 use App\Models\User;
 use App\Support\KodeGenerator;
 use App\Support\Rupiah;
+use App\Support\UniqueRetry;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -38,7 +39,7 @@ class PosService
             ]);
         }
 
-        return DB::transaction(function () use ($merged, $metodeBayar, $actor, $namaKonsumen, $bookingId): TransaksiPos {
+        return UniqueRetry::run('uq_trx_kode', fn (): TransaksiPos => DB::transaction(function () use ($merged, $metodeBayar, $actor, $namaKonsumen, $bookingId): TransaksiPos {
             if ($bookingId !== null) {
                 $bookingValid = Booking::query()->aktif()->where('id', $bookingId)->exists();
                 if (! $bookingValid) {
@@ -120,7 +121,7 @@ class PosService
             );
 
             return $trx;
-        }, 3);
+        }, 3));
     }
 
     /**
@@ -128,7 +129,7 @@ class PosService
      */
     public function createProduct(array $data, User $actor): Produk
     {
-        return DB::transaction(function () use ($data, $actor): Produk {
+        return UniqueRetry::run('uq_produk_kode', fn (): Produk => DB::transaction(function () use ($data, $actor): Produk {
             $maxNum = (int) (Produk::query()
                 ->selectRaw('COALESCE(MAX(CAST(SUBSTRING(kode_produk, 5) AS UNSIGNED)), 0) as max_num')
                 ->lockForUpdate()
@@ -153,7 +154,7 @@ class PosService
             );
 
             return $produk;
-        }, 3);
+        }, 3));
     }
 
     /**

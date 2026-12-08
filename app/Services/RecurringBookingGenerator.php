@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\DTO\GenerateResult;
 use App\Services\DTO\NewBooking;
 use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException;
 
 class RecurringBookingGenerator
 {
@@ -110,6 +111,15 @@ class RecurringBookingGenerator
                     ActivityLogger::log(
                         'Skip Operasional',
                         "Jadwal {$jadwal->kode_jadwal} pada {$tanggal} dilewati karena lapangan tertutup.",
+                        LogKategori::Booking,
+                        $actor,
+                        $actorName
+                    );
+                    $dilewati++;
+                } catch (ValidationException $e) {
+                    ActivityLogger::log(
+                        'Skip Jadwal Tidak Valid',
+                        "Jadwal {$jadwal->kode_jadwal} pada {$tanggal} dilewati: ".$e->getMessage(),
                         LogKategori::Booking,
                         $actor,
                         $actorName

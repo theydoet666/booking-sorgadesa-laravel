@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Services\SettingService;
 use App\Support\DateHelper;
 use App\Support\TimeSlots;
 use Illuminate\Foundation\Http\FormRequest;
@@ -90,6 +91,22 @@ class ScheduleRequest extends FormRequest
                         TimeSlots::between($jamMulai, $jamSelesai);
                     } catch (InvalidArgumentException $e) {
                         $validator->errors()->add('jam_mulai', $e->getMessage());
+                    }
+                }
+
+                $errors = $validator->errors();
+
+                if (! $errors->has('jam_mulai') && ! $errors->has('jam_selesai')) {
+                    $setting = app(SettingService::class);
+                    $jamBuka = substr($setting->get('jam_buka', '08:00'), 0, 5);
+                    $jamTutup = substr($setting->get('jam_tutup', '22:00'), 0, 5);
+
+                    if (TimeSlots::toMinutes($jamMulai) < TimeSlots::toMinutes($jamBuka)) {
+                        $errors->add('jam_mulai', "Jam mulai paling awal adalah {$jamBuka}.");
+                    }
+
+                    if (TimeSlots::toMinutes($jamSelesai) > TimeSlots::toMinutes($jamTutup)) {
+                        $errors->add('jam_selesai', "Jam selesai paling akhir adalah {$jamTutup}.");
                     }
                 }
 

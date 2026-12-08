@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\RecurringBookingGenerator;
 use App\Support\KodeGenerator;
+use App\Support\UniqueRetry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,10 +60,8 @@ class ScheduleController extends Controller
             ]
         );
 
-        $kode = $this->generateUniqueKode();
-
-        $jadwal = BookingTerjadwal::query()->create([
-            'kode_jadwal' => $kode,
+        $jadwal = UniqueRetry::run('uq_jadwal_kode', fn (): BookingTerjadwal => BookingTerjadwal::query()->create([
+            'kode_jadwal' => $this->generateUniqueKode(),
             'member_id' => $member->id,
             'lapangan_id' => (int) $data['lapangan_id'],
             'hari' => (string) $data['hari'],
@@ -72,7 +71,7 @@ class ScheduleController extends Controller
             'tanggal_akhir_periode' => $data['tanggal_akhir_periode'] ?? null,
             'status' => StatusAkun::Aktif,
             'catatan' => $data['catatan'] ?? null,
-        ]);
+        ]));
 
         ActivityLogger::log(
             'Tambah Jadwal Rutin',

@@ -100,7 +100,7 @@ class ReportController extends Controller
             fputcsv($out, ['KINERJA PER LAPANGAN']);
             fputcsv($out, ['Kode', 'Nama Lapangan', 'Status', 'Total Booking', 'Total Jam', 'Omset', 'Okupansi (%)']);
             foreach ($summary->kinerjaLapangan as $lap) {
-                fputcsv($out, [
+                fputcsv($out, array_map($this->csvCell(...), [
                     $lap['kode_lapangan'],
                     $lap['nama_lapangan'],
                     $lap['status'],
@@ -108,7 +108,7 @@ class ReportController extends Controller
                     $lap['total_jam'],
                     $lap['omset'],
                     $lap['okupansi'],
-                ]);
+                ]));
             }
             fputcsv($out, []);
 
@@ -124,7 +124,7 @@ class ReportController extends Controller
             fputcsv($out, ['DATA BOOKING']);
             fputcsv($out, ['Kode Booking', 'Tanggal', 'Jam', 'Lapangan', 'Nama Pemesan', 'no_hp', 'Sumber', 'Status Booking', 'Status Pembayaran', 'Nominal Dibayar', 'Total Harga']);
             foreach ($bookings as $b) {
-                fputcsv($out, [
+                fputcsv($out, array_map($this->csvCell(...), [
                     $b->kode_booking,
                     $b->tanggal->format('Y-m-d'),
                     substr($b->jam_mulai, 0, 5).'-'.substr($b->jam_selesai, 0, 5),
@@ -136,7 +136,7 @@ class ReportController extends Controller
                     $b->status_pembayaran->value,
                     $b->nominal_dibayar,
                     $b->total_harga,
-                ]);
+                ]));
             }
             fputcsv($out, []);
 
@@ -144,20 +144,39 @@ class ReportController extends Controller
             fputcsv($out, ['DATA TRANSAKSI POS']);
             fputcsv($out, ['Kode Transaksi', 'Tanggal', 'Kasir', 'Konsumen', 'Metode Bayar', 'Total Belanja']);
             foreach ($posTransactions as $trx) {
-                fputcsv($out, [
+                fputcsv($out, array_map($this->csvCell(...), [
                     $trx->kode_transaksi,
                     $trx->tanggal->format('Y-m-d H:i:s'),
                     $trx->kasir_nama,
                     $trx->nama_konsumen ?? '-',
                     $trx->metode_bayar->value,
                     $trx->total_belanja,
-                ]);
+                ]));
             }
 
             fclose($out);
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /**
+     * Netralkan sel CSV yang berpotensi dieksekusi sebagai formula oleh Excel
+     * (CSV/formula injection): awalan "=", "+", "-", "@", TAB, atau CR.
+     */
+    private function csvCell(mixed $value): mixed
+    {
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        $trimmed = ltrim($value);
+
+        if ($trimmed !== '' && in_array($trimmed[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 
     private function resolvePdfLogo(string $logoUrl): ?string

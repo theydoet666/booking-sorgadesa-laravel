@@ -7,6 +7,7 @@ use App\Enums\Role;
 use App\Enums\StatusAkun;
 use App\Models\User;
 use App\Support\KodeGenerator;
+use App\Support\UniqueRetry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -21,7 +22,7 @@ class StaffService
     {
         $plainPassword = $this->generateStrongPassword();
 
-        $user = DB::transaction(function () use ($data, $plainPassword): User {
+        $user = UniqueRetry::run('uq_users_kode', fn (): User => DB::transaction(function () use ($data, $plainPassword): User {
             $maxNum = (int) (User::query()
                 ->selectRaw('COALESCE(MAX(CAST(SUBSTRING(kode_user, 5) AS UNSIGNED)), 0) as max_num')
                 ->lockForUpdate()
@@ -36,7 +37,7 @@ class StaffService
                 'status' => StatusAkun::Aktif,
                 'must_change_password' => true,
             ]);
-        }, 3);
+        }, 3));
 
         ActivityLogger::log(
             'Tambah Staf',

@@ -49,6 +49,13 @@ test('FK RESTRICT menolak penghapusan lapangan yang memiliki booking', function 
     expect(fn () => $lapangan->delete())->toThrow(QueryException::class);
 });
 
+test('FK RESTRICT menolak penghapusan lapangan yang memiliki jadwal rutin', function () {
+    $lapangan = Lapangan::factory()->create();
+    BookingTerjadwal::factory()->create(['lapangan_id' => $lapangan->id]);
+
+    expect(fn () => $lapangan->delete())->toThrow(QueryException::class);
+});
+
 test('UNIQUE uq_booking_jadwal_tanggal menolak duplikat tetapi mengizinkan banyak NULL', function () {
     $lapangan = Lapangan::factory()->create();
     $jadwal = BookingTerjadwal::factory()->create(['lapangan_id' => $lapangan->id]);

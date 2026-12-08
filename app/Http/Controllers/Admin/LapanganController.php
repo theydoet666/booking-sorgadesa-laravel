@@ -62,6 +62,12 @@ class LapanganController extends Controller
     {
         Gate::authorize('manage-settings');
 
+        if ($lapangan->bookingTerjadwals()->exists()) {
+            return redirect()
+                ->route('admin.settings.index', ['tab' => 'lapangan'])
+                ->withErrors(['lapangan' => "Lapangan {$lapangan->nama_lapangan} masih memiliki jadwal rutin. Hapus atau pindahkan jadwal rutin terlebih dahulu, atau ubah status menjadi Non-Aktif."]);
+        }
+
         if ($lapangan->bookings()->exists()) {
             return redirect()
                 ->route('admin.settings.index', ['tab' => 'lapangan'])
