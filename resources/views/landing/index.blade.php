@@ -30,140 +30,172 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 
     <style>[x-cloak] { display: none !important; }</style>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/landing.css', 'resources/js/app.js'])
 
     <script type="application/ld+json">@json($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
 </head>
-<body class="min-h-screen bg-shuttle-cream text-net-charcoal antialiased pb-24 md:pb-0">
-    <!-- Minimal Architectural Navbar -->
-    <header class="sticky top-0 z-40 border-b border-chalk-line bg-shuttle-cream/95 backdrop-blur-md">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <a href="#beranda" class="flex items-center gap-2.5 min-w-0">
+<body class="nb min-h-screen antialiased pb-24 md:pb-0">
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 border-b-[3px] border-[var(--nb-ink)] bg-[var(--nb-paper)]">
+        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+            <a href="#beranda" class="flex min-w-0 items-center gap-2.5">
                 @if (!empty($settings['logo_url']))
-                    <img src="{{ $settings['logo_url'] }}" alt="Logo {{ $settings['nama_desa'] }}" class="h-9 w-9 rounded-xl object-cover border border-chalk-line">
+                    <img src="{{ $settings['logo_url'] }}" alt="Logo {{ $settings['nama_desa'] }}" class="h-9 w-9 border-[3px] border-[var(--nb-ink)] object-cover">
                 @else
-                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-court-green text-smash-lime font-serif font-bold text-sm">SD</div>
+                    <div class="flex h-9 w-9 items-center justify-center border-[3px] border-[var(--nb-ink)] bg-[var(--nb-ink)] font-mono text-sm font-bold text-[var(--nb-lime)]">SD</div>
                 @endif
-                <span class="font-serif text-lg font-bold text-court-green truncate">{{ $settings['nama_desa'] }}</span>
+                <span class="nb-display truncate text-sm uppercase sm:text-base">{{ $settings['nama_desa'] }}</span>
             </a>
 
-            <nav class="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-widest text-net-charcoal/70">
-                <a href="#lapangan" class="hover:text-court-green transition">Lapangan</a>
-                <a href="#jadwal" class="hover:text-court-green transition">Jadwal</a>
-                <a href="#galeri" class="hover:text-court-green transition">Galeri</a>
-                <a href="#testimoni" class="hover:text-court-green transition">Testimoni</a>
-                <a href="#kontak" class="hover:text-court-green transition">Kontak</a>
+            <nav class="hidden items-center gap-6 font-mono text-[11px] font-bold uppercase tracking-[0.14em] md:flex">
+                <a href="#lapangan" class="border-b-2 border-transparent pb-0.5 hover:border-[var(--nb-ink)]">Lapangan</a>
+                <a href="#jadwal" class="border-b-2 border-transparent pb-0.5 hover:border-[var(--nb-ink)]">Jadwal</a>
+                <a href="#galeri" class="border-b-2 border-transparent pb-0.5 hover:border-[var(--nb-ink)]">Galeri</a>
+                <a href="#testimoni" class="border-b-2 border-transparent pb-0.5 hover:border-[var(--nb-ink)]">Testimoni</a>
+                <a href="#kontak" class="border-b-2 border-transparent pb-0.5 hover:border-[var(--nb-ink)]">Kontak</a>
             </nav>
 
             <div class="flex items-center gap-2">
-                <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-chalk-line bg-white px-3 py-2 text-xs font-semibold text-net-charcoal hover:border-court-green transition">
-                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
-                    <span>Staf</span>
-                </a>
-                <button type="button" x-data @click="$dispatch('open-booking', {})" class="rounded-xl bg-court-green px-4 py-2 text-xs sm:text-sm font-semibold text-shuttle-cream hover:bg-court-green/90 transition">
-                    Pesan Sekarang
+                <span class="hidden sm:block">
+                    <a href="{{ route('login') }}" class="nb-btn nb-btn--ghost nb-btn--sm">
+                        <i data-lucide="user" class="h-3.5 w-3.5"></i>
+                        <span>Staf</span>
+                    </a>
+                </span>
+                <button type="button" x-data @click="$dispatch('open-booking', {})" class="nb-btn nb-btn--lime nb-btn--sm">
+                    <i data-lucide="calendar-plus" class="h-3.5 w-3.5"></i>
+                    <span>Pesan</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Centered Editorial Hero + 3 Bento Stats -->
-    <section id="beranda" class="relative overflow-hidden bg-court-green text-shuttle-cream">
-        @if (!empty($settings['hero_bg_image']))
-            <img src="{{ $settings['hero_bg_image'] }}" alt="{{ $settings['nama_desa'] }}" class="absolute inset-0 h-full w-full object-cover opacity-20">
-        @endif
+    <!-- Hero -->
+    <section id="beranda" class="relative overflow-hidden bg-[var(--nb-paper)]">
+        <div class="nb-court-lines pointer-events-none absolute inset-0" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -right-12 top-8 hidden h-44 w-44 rotate-12 border-[3px] border-[var(--nb-ink)] bg-[var(--nb-pink)] lg:block" aria-hidden="true"></div>
 
-        <div class="relative mx-auto max-w-4xl px-4 sm:px-6 pt-14 pb-16 sm:pt-20 sm:pb-20 text-center space-y-6">
-            <span class="inline-block font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-smash-lime">
-                {{ $settings['hero_badge'] }}
-            </span>
+        <div class="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+            <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+                <div class="lg:col-span-7">
+                    <span class="nb-sticker -rotate-2 bg-[var(--nb-lime)]">{{ $settings['hero_badge'] }}</span>
 
-            <h1 class="font-serif text-3xl sm:text-5xl lg:text-[3.5rem] font-bold leading-[1.1] text-shuttle-cream">
-                {{ $settings['hero_title'] }}
-            </h1>
+                    <h1 class="mt-6 text-[2.5rem] uppercase leading-[0.92] sm:text-6xl lg:text-7xl">
+                        {{ $settings['hero_title'] }}
+                    </h1>
 
-            <p class="mx-auto max-w-2xl text-sm sm:text-base text-shuttle-cream/85 leading-relaxed">
-                {{ $settings['hero_desc'] }}
-            </p>
+                    <p class="mt-5 max-w-xl text-sm font-medium leading-relaxed sm:text-base">
+                        {{ $settings['hero_desc'] }}
+                    </p>
 
-            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button type="button" x-data @click="$dispatch('open-booking', {})" class="rounded-xl bg-smash-lime px-6 py-3 text-sm font-bold text-net-charcoal hover:brightness-95 transition inline-flex items-center gap-2">
-                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                    <span>Pesan Lapangan</span>
-                </button>
-                <a href="#jadwal" class="rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-shuttle-cream hover:bg-white/10 transition">
-                    Lihat Jadwal Kosong
-                </a>
-            </div>
-
-            <!-- 3 Bento Stats -->
-            @php
-                $minPrice = $lapanganAktif->min('harga_per_jam') ?? 50000;
-            @endphp
-            <div class="pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-                <div class="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-sm p-4">
-                    <p class="font-mono text-[10px] uppercase tracking-widest text-smash-lime">Fasilitas</p>
-                    <p class="mt-1 font-serif text-xl font-bold text-white">{{ $lapanganAktif->count() }} Lapangan Aktif</p>
-                    <p class="text-xs text-shuttle-cream/70">{{ $settings['hero_sub_title'] }}</p>
+                    <div class="mt-7 flex flex-wrap items-center gap-3">
+                        <button type="button" x-data @click="$dispatch('open-booking', {})" class="nb-btn nb-btn--ink nb-btn--lg">
+                            <i data-lucide="calendar-plus" class="h-4 w-4"></i>
+                            <span>Pesan Lapangan</span>
+                        </button>
+                        <a href="#jadwal" class="nb-btn nb-btn--ghost nb-btn--lg">
+                            Lihat Jadwal Kosong
+                        </a>
+                    </div>
                 </div>
-                <div class="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-sm p-4">
-                    <p class="font-mono text-[10px] uppercase tracking-widest text-smash-lime">Operasional</p>
-                    <p class="mt-1 font-mono text-xl font-bold text-white">{{ $settings['jam_operasional'] }}</p>
-                    <p class="text-xs text-shuttle-cream/70">Buka Setiap Hari</p>
-                </div>
-                <div class="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-sm p-4">
-                    <p class="font-mono text-[10px] uppercase tracking-widest text-smash-lime">Tarif Mulai</p>
-                    <p class="mt-1 font-mono text-xl font-bold text-white">Rp {{ \App\Support\Rupiah::format($minPrice) }}<span class="text-xs font-normal">/jam</span></p>
-                    <p class="text-xs text-shuttle-cream/70">Konfirmasi Instan via WA</p>
+
+                @php
+                    $minPrice = $lapanganAktif->min('harga_per_jam') ?? 50000;
+                @endphp
+                <div class="lg:col-span-5">
+                    <div class="nb-frame nb-frame--lg bg-white">
+                        @if (!empty($settings['hero_bg_image']))
+                            <div class="border-b-[3px] border-[var(--nb-ink)]">
+                                <img src="{{ $settings['hero_bg_image'] }}" alt="{{ $settings['nama_desa'] }}" class="h-40 w-full object-cover">
+                            </div>
+                        @endif
+                        <div class="p-5">
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="nb-display text-sm uppercase">Papan Info</span>
+                                <span class="nb-badge nb-badge--success">Live</span>
+                            </div>
+
+                            <div class="mt-4">
+                                <div class="flex items-baseline justify-between gap-3 pb-3">
+                                    <span class="font-mono text-[10px] font-bold uppercase tracking-[0.14em]">Fasilitas</span>
+                                    <span class="nb-display text-lg">{{ $lapanganAktif->count() }} Lapangan</span>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 border-t-[3px] border-[var(--nb-ink)] py-3">
+                                    <span class="font-mono text-[10px] font-bold uppercase tracking-[0.14em]">Operasional</span>
+                                    <span class="font-mono text-sm font-bold">{{ $settings['jam_operasional'] }}</span>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 border-t-[3px] border-[var(--nb-ink)] py-3">
+                                    <span class="font-mono text-[10px] font-bold uppercase tracking-[0.14em]">Mulai</span>
+                                    <span class="font-mono text-sm font-bold">Rp {{ \App\Support\Rupiah::format($minPrice) }}<span class="text-[10px] font-normal">/jam</span></span>
+                                </div>
+                            </div>
+
+                            <p class="border-t-[3px] border-[var(--nb-ink)] pt-3 font-mono text-[10px] font-bold uppercase leading-relaxed tracking-[0.12em]">
+                                {{ $settings['hero_sub_title'] }}
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- Marquee -->
+    <div class="nb-marquee" aria-hidden="true">
+        <div class="nb-marquee__track">
+            @for ($i = 0; $i < 2; $i++)
+                <span>{{ $settings['nama_desa'] }} • Main • Smash • Booking Online •</span>
+                <span>Lapangan Badminton • {{ $settings['jam_operasional'] }} •</span>
+            @endfor
+        </div>
+    </div>
+
     <!-- Lapangan Section -->
-    <section id="lapangan" class="py-12 sm:py-16 scroll-mt-20">
+    <section id="lapangan" class="scroll-mt-20 py-12 sm:py-16">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="mb-8">
-                <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-rattan-gold">
-                    {{ $settings['court_badge'] }}
-                </span>
-                <h2 class="mt-2 font-serif text-2xl sm:text-4xl font-bold text-court-green">{{ $settings['court_title'] }}</h2>
+            <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <span class="nb-badge nb-badge--danger">{{ $settings['court_badge'] }}</span>
+                    <h2 class="mt-3 text-3xl uppercase sm:text-5xl">{{ $settings['court_title'] }}</h2>
+                </div>
+                <p class="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">Pilih lapangan → cek jadwal → pesan</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @forelse ($lapangan as $lap)
-                    <div class="rounded-2xl border border-chalk-line bg-white/80 p-5 flex flex-col justify-between gap-5 hover:border-court-green transition">
+                    <div class="nb-card nb-card--lift flex flex-col justify-between gap-5 p-5">
                         <div>
                             <div class="flex items-center justify-between gap-2">
-                                <span class="font-mono text-xs font-semibold text-rattan-gold">{{ $lap->kode_lapangan }}</span>
-                                <x-badge :variant="$lap->status->value">{{ $lap->status->value }}</x-badge>
+                                <span class="border-2 border-[var(--nb-ink)] bg-[var(--nb-paper)] px-2 py-0.5 font-mono text-[11px] font-bold">{{ $lap->kode_lapangan }}</span>
+                                <x-nb-badge :variant="$lap->status->value">{{ $lap->status->value }}</x-nb-badge>
                             </div>
-                            <h3 class="mt-3 font-serif text-xl font-bold text-court-green">{{ $lap->nama_lapangan }}</h3>
+                            <h3 class="mt-4 text-xl uppercase">{{ $lap->nama_lapangan }}</h3>
                             @if ($lap->keterangan)
-                                <p class="mt-1.5 text-xs text-net-charcoal/70 leading-relaxed">{{ $lap->keterangan }}</p>
+                                <p class="mt-2 text-xs font-medium leading-relaxed">{{ $lap->keterangan }}</p>
                             @endif
                         </div>
 
-                        <div class="pt-4 border-t border-chalk-line flex items-center justify-between">
+                        <div class="flex items-end justify-between gap-3 border-t-[3px] border-[var(--nb-ink)] pt-4">
                             <div>
-                                <p class="text-[11px] text-net-charcoal/60">Tarif Reguler</p>
-                                <p class="font-mono text-base font-bold text-court-green">
-                                    <x-currency :amount="$lap->harga_per_jam" /><span class="text-xs font-normal text-net-charcoal/60">/jam</span>
+                                <p class="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">Tarif / jam</p>
+                                <p class="mt-1 font-mono text-lg font-bold">
+                                    <x-currency :amount="$lap->harga_per_jam" />
                                 </p>
                             </div>
                             @if ($lap->status === \App\Enums\StatusLapangan::Aktif)
-                                <button type="button" x-data @click="$dispatch('open-booking', { lapangan_id: {{ $lap->id }} })" class="rounded-xl border border-court-green px-3.5 py-2 text-xs font-semibold text-court-green hover:bg-court-green hover:text-shuttle-cream transition">
-                                    Pesan
+                                <button type="button" x-data @click="$dispatch('open-booking', { lapangan_id: {{ $lap->id }} })" class="nb-btn nb-btn--lime nb-btn--sm">
+                                    <span>Pesan</span>
+                                    <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
                                 </button>
                             @endif
                         </div>
                     </div>
                 @empty
                     <div class="col-span-full">
-                        <x-empty-state title="Belum ada lapangan tersedia" />
+                        <x-nb-empty-state icon="layout-grid" title="Belum ada lapangan tersedia" />
                     </div>
                 @endforelse
             </div>
@@ -174,90 +206,95 @@
     @include('landing.partials.scoreboard-grid')
 
     <!-- Galeri Section -->
-    <section id="galeri" class="py-12 sm:py-16 border-t border-chalk-line scroll-mt-20" x-data="{ lightbox: null }">
+    <section id="galeri" class="scroll-mt-20 border-t-[3px] border-[var(--nb-ink)] py-12 sm:py-16" x-data="{ lightbox: null }">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="mb-8">
-                <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-rattan-gold">
-                    {{ $settings['gallery_badge'] }}
-                </span>
-                <h2 class="mt-2 font-serif text-2xl sm:text-4xl font-bold text-court-green">{{ $settings['gallery_title'] }}</h2>
+            <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <span class="nb-badge nb-badge--gold">{{ $settings['gallery_badge'] }}</span>
+                    <h2 class="mt-3 text-3xl uppercase sm:text-5xl">{{ $settings['gallery_title'] }}</h2>
+                </div>
+                <p class="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">Klik foto untuk memperbesar</p>
             </div>
 
             @if ($galeri->isNotEmpty())
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
                     @foreach ($galeri as $foto)
                         <button
                             type="button"
                             @click="lightbox = { url: @js($foto->url_foto), judul: @js($foto->judul ?? 'Galeri Sorga Desa Belega') }"
-                            class="group relative overflow-hidden rounded-2xl border border-chalk-line bg-white aspect-[4/3] text-left"
+                            class="group relative aspect-[4/3] overflow-hidden border-[3px] border-[var(--nb-ink)] bg-white text-left shadow-[6px_6px_0_var(--nb-ink)] transition duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_var(--nb-ink)]"
                         >
-                            <img src="{{ $foto->url_foto }}" alt="{{ $foto->judul ?? 'Galeri Sorga Desa Belega' }}" loading="lazy" class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
+                            <img src="{{ $foto->url_foto }}" alt="{{ $foto->judul ?? 'Galeri Sorga Desa Belega' }}" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                             @if ($foto->judul)
-                                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-net-charcoal/80 to-transparent p-3">
-                                    <p class="text-xs font-medium text-white truncate">{{ $foto->judul }}</p>
+                                <div class="absolute inset-x-0 bottom-0 border-t-[3px] border-[var(--nb-ink)] bg-[var(--nb-paper)] p-2">
+                                    <p class="truncate font-mono text-[10px] font-bold uppercase tracking-[0.08em]">{{ $foto->judul }}</p>
                                 </div>
                             @endif
                         </button>
                     @endforeach
                 </div>
             @else
-                <x-empty-state icon="image" title="Galeri foto belum tersedia" />
+                <x-nb-empty-state icon="image" title="Galeri foto belum tersedia" />
             @endif
         </div>
 
-        <div x-show="lightbox" x-cloak @click="lightbox = null" @keydown.escape.window="lightbox = null" class="fixed inset-0 z-50 flex items-center justify-center bg-net-charcoal/85 backdrop-blur-xs p-4">
-            <div class="relative max-w-3xl w-full" @click.stop>
-                <img :src="lightbox?.url" :alt="lightbox?.judul" class="w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl">
-                <p class="mt-2 text-center text-sm font-medium text-shuttle-cream" x-text="lightbox?.judul"></p>
+        <div x-show="lightbox" x-cloak @click="lightbox = null" @keydown.escape.window="lightbox = null" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+            <div class="relative w-full max-w-3xl border-[3px] border-[var(--nb-ink)] bg-[var(--nb-paper)] p-2 shadow-[10px_10px_0_var(--nb-lime)]" @click.stop>
+                <img :src="lightbox?.url" :alt="lightbox?.judul" class="max-h-[72vh] w-full object-contain">
+                <div class="mt-2 flex items-center justify-between gap-3 border-t-[3px] border-[var(--nb-ink)] pt-2">
+                    <p class="truncate font-mono text-xs font-bold uppercase" x-text="lightbox?.judul"></p>
+                    <button type="button" @click="lightbox = null" class="nb-btn nb-btn--sm nb-btn--ink">Tutup</button>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Testimoni Editorial Carousel + Pagination Dots -->
-    <section id="testimoni" class="py-12 sm:py-16 border-t border-chalk-line bg-white/50 scroll-mt-20">
+    <!-- Testimoni Section -->
+    <section id="testimoni" class="scroll-mt-20 border-t-[3px] border-[var(--nb-ink)] bg-[var(--nb-paper)] py-12 sm:py-16">
         <div class="mx-auto max-w-6xl px-4 sm:px-6" x-data="{ offset: 0, total: {{ $testimoni->count() }} }">
-            <div class="flex items-end justify-between gap-4 mb-8">
+            <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-rattan-gold">
-                        {{ $settings['testimonial_badge'] }}
-                    </span>
-                    <h2 class="mt-2 font-serif text-2xl sm:text-4xl font-bold text-court-green">{{ $settings['testimonial_title'] }}</h2>
+                    <span class="nb-badge nb-badge--pending">{{ $settings['testimonial_badge'] }}</span>
+                    <h2 class="mt-3 text-3xl uppercase sm:text-5xl">{{ $settings['testimonial_title'] }}</h2>
                 </div>
                 @if ($testimoni->count() > 2)
                     <div class="flex items-center gap-2">
-                        <button type="button" @click="offset = (offset - 1 + total) % total" class="rounded-xl border border-chalk-line bg-white p-2 hover:border-court-green transition" aria-label="Testimoni sebelumnya">
-                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        <button type="button" @click="offset = (offset - 1 + total) % total" class="nb-icon-btn" aria-label="Testimoni sebelumnya">
+                            <i data-lucide="chevron-left" class="h-4 w-4"></i>
                         </button>
-                        <button type="button" @click="offset = (offset + 1) % total" class="rounded-xl border border-chalk-line bg-white p-2 hover:border-court-green transition" aria-label="Testimoni berikutnya">
-                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        <button type="button" @click="offset = (offset + 1) % total" class="nb-icon-btn" aria-label="Testimoni berikutnya">
+                            <i data-lucide="chevron-right" class="h-4 w-4"></i>
                         </button>
                     </div>
                 @endif
             </div>
 
             @if ($testimoni->isNotEmpty())
-                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($testimoni as $item)
-                        <div class="rounded-2xl border border-chalk-line bg-shuttle-cream/70 p-5 flex flex-col justify-between gap-4">
+                        <div class="nb-card relative flex flex-col justify-between gap-4 p-5 pt-7">
+                            <span class="absolute -top-4 left-4 flex h-9 w-9 items-center justify-center border-[3px] border-[var(--nb-ink)] bg-[var(--nb-pink)] shadow-[3px_3px_0_var(--nb-ink)]">
+                                <span class="nb-display text-lg leading-none">&ldquo;</span>
+                            </span>
                             <div>
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="font-serif text-3xl leading-none text-rattan-gold">&ldquo;</span>
-                                    <x-badge variant="gold">{{ $item->platform->value }}</x-badge>
+                                    <span class="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">Review</span>
+                                    <x-nb-badge variant="gold">{{ $item->platform->value }}</x-nb-badge>
                                 </div>
-                                <p class="mt-2 text-xs sm:text-sm text-net-charcoal/85 leading-relaxed">{{ $item->komentar }}</p>
+                                <p class="mt-3 text-sm font-medium leading-relaxed">{{ $item->komentar }}</p>
                             </div>
-                            <div class="flex items-center justify-between gap-2 pt-3 border-t border-chalk-line">
-                                <div class="flex items-center gap-2 min-w-0">
+                            <div class="flex items-center justify-between gap-2 border-t-[3px] border-[var(--nb-ink)] pt-3">
+                                <div class="flex min-w-0 items-center gap-2">
                                     @if ($item->avatar_url)
-                                        <img src="{{ $item->avatar_url }}" alt="{{ $item->nama }}" class="h-7 w-7 rounded-full object-cover">
+                                        <img src="{{ $item->avatar_url }}" alt="{{ $item->nama }}" class="h-7 w-7 border-2 border-[var(--nb-ink)] object-cover">
                                     @else
-                                        <div class="flex h-7 w-7 items-center justify-center rounded-full bg-court-green text-xs font-bold text-smash-lime shrink-0">
+                                        <div class="flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[var(--nb-ink)] bg-[var(--nb-lime)] font-mono text-xs font-bold">
                                             {{ mb_substr($item->nama, 0, 1) }}
                                         </div>
                                     @endif
-                                    <span class="text-xs font-semibold text-court-green truncate">{{ $item->nama }}</span>
+                                    <span class="truncate font-mono text-[11px] font-bold uppercase">{{ $item->nama }}</span>
                                 </div>
-                                <div class="text-status-pending text-xs shrink-0">
+                                <div class="shrink-0 text-[var(--nb-orange)]">
                                     @for ($i = 1; $i <= 5; $i++)
                                         <span class="{{ $i <= $item->rating ? 'opacity-100' : 'opacity-25' }}">★</span>
                                     @endfor
@@ -268,44 +305,46 @@
                 </div>
 
                 @if ($testimoni->count() > 1)
-                    <div class="mt-6 flex justify-center gap-1.5">
+                    <div class="mt-7 flex justify-center gap-2">
                         @foreach ($testimoni as $idx => $t)
                             <button
                                 type="button"
                                 @click="offset = {{ $idx }}"
-                                :class="offset === {{ $idx }} ? 'w-6 bg-court-green' : 'w-2 bg-status-inactive'"
-                                class="h-2 rounded-full transition-all"
+                                :class="offset === {{ $idx }} ? 'w-8 bg-[var(--nb-ink)]' : 'w-4 bg-white'"
+                                class="h-3 border-2 border-[var(--nb-ink)] transition-all"
                                 aria-label="Slide {{ $idx + 1 }}"
                             ></button>
                         @endforeach
                     </div>
                 @endif
             @else
-                <x-empty-state icon="message-square" title="Belum ada testimoni" />
+                <x-nb-empty-state icon="message-square" title="Belum ada testimoni" />
             @endif
         </div>
     </section>
 
     <!-- Kontak & Peta Section -->
-    <section id="kontak" class="py-12 sm:py-16 border-t border-chalk-line scroll-mt-20">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <section id="kontak" class="scroll-mt-20 border-t-[3px] border-[var(--nb-ink)] py-12 sm:py-16">
+        <div class="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-6 px-4 sm:px-6 lg:grid-cols-12">
             <div class="lg:col-span-5">
-                <div class="h-full rounded-3xl border border-chalk-line bg-white/85 p-6 flex flex-col justify-between gap-6">
+                <div class="nb-frame flex h-full flex-col justify-between gap-6 p-6">
                     <div class="space-y-4">
-                        <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-rattan-gold">
-                            {{ $settings['contact_badge'] }}
-                        </span>
-                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-court-green">{{ $settings['contact_title'] }}</h2>
-                        <p class="text-sm text-net-charcoal/80 leading-relaxed">{{ $settings['contact_desc'] }}</p>
+                        <span class="nb-badge nb-badge--danger">{{ $settings['contact_badge'] }}</span>
+                        <h2 class="text-2xl uppercase sm:text-3xl">{{ $settings['contact_title'] }}</h2>
+                        <p class="text-sm font-medium leading-relaxed">{{ $settings['contact_desc'] }}</p>
 
-                        <div class="space-y-2.5 pt-2 text-sm">
+                        <div class="space-y-3 pt-2 text-sm font-medium">
                             <p class="flex items-start gap-2.5">
-                                <i data-lucide="map-pin" class="w-4 h-4 text-rattan-gold shrink-0 mt-0.5"></i>
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[var(--nb-ink)] bg-[var(--nb-lime)]">
+                                    <i data-lucide="map-pin" class="h-3.5 w-3.5"></i>
+                                </span>
                                 <span>{{ $settings['alamat'] }}</span>
                             </p>
                             <p class="flex items-center gap-2.5">
-                                <i data-lucide="clock" class="w-4 h-4 text-rattan-gold shrink-0"></i>
-                                <span class="font-mono">{{ $settings['jam_operasional'] }}</span>
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[var(--nb-ink)] bg-[var(--nb-lime)]">
+                                    <i data-lucide="clock" class="h-3.5 w-3.5"></i>
+                                </span>
+                                <span class="font-mono text-xs font-bold">{{ $settings['jam_operasional'] }}</span>
                             </p>
                         </div>
                     </div>
@@ -315,22 +354,22 @@
                             href="https://wa.me/{{ $waAdmin }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="w-full rounded-xl bg-[#25D366] px-5 py-3 text-sm font-semibold text-white hover:opacity-90 transition inline-flex items-center justify-center gap-2"
+                            class="nb-btn nb-btn--green w-full"
                         >
-                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <i data-lucide="message-circle" class="h-4 w-4"></i>
                             <span>Chat WhatsApp Admin</span>
                         </a>
 
-                        <div class="flex items-center gap-3 pt-2 border-t border-chalk-line">
-                            <span class="text-xs text-net-charcoal/60">Ikuti kami:</span>
-                            <a href="{{ $settings['sosmed_instagram'] }}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-chalk-line bg-shuttle-cream p-2 text-net-charcoal hover:border-court-green transition" aria-label="Instagram">
-                                <i data-lucide="instagram" class="w-4 h-4"></i>
+                        <div class="flex items-center gap-3 border-t-[3px] border-[var(--nb-ink)] pt-4">
+                            <span class="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">Ikuti kami</span>
+                            <a href="{{ $settings['sosmed_instagram'] }}" target="_blank" rel="noopener noreferrer" class="nb-icon-btn" aria-label="Instagram">
+                                <i data-lucide="instagram" class="h-4 w-4"></i>
                             </a>
-                            <a href="{{ $settings['sosmed_facebook'] }}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-chalk-line bg-shuttle-cream p-2 text-net-charcoal hover:border-court-green transition" aria-label="Facebook">
-                                <i data-lucide="facebook" class="w-4 h-4"></i>
+                            <a href="{{ $settings['sosmed_facebook'] }}" target="_blank" rel="noopener noreferrer" class="nb-icon-btn" aria-label="Facebook">
+                                <i data-lucide="facebook" class="h-4 w-4"></i>
                             </a>
-                            <a href="{{ $settings['sosmed_google_maps'] }}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-chalk-line bg-shuttle-cream p-2 text-net-charcoal hover:border-court-green transition" aria-label="Google Maps">
-                                <i data-lucide="map" class="w-4 h-4"></i>
+                            <a href="{{ $settings['sosmed_google_maps'] }}" target="_blank" rel="noopener noreferrer" class="nb-icon-btn" aria-label="Google Maps">
+                                <i data-lucide="map" class="h-4 w-4"></i>
                             </a>
                         </div>
                     </div>
@@ -338,11 +377,11 @@
             </div>
 
             <div class="lg:col-span-7">
-                <div class="h-full min-h-[320px] overflow-hidden rounded-3xl border border-chalk-line bg-white">
+                <div class="nb-frame h-full min-h-[320px] overflow-hidden bg-white">
                     <iframe
                         src="{{ $settings['google_maps_iframe'] }}"
                         title="Lokasi {{ $settings['nama_desa'] }}"
-                        class="h-full w-full min-h-[320px] border-0"
+                        class="h-full min-h-[320px] w-full border-0"
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade"
                     ></iframe>
@@ -351,8 +390,12 @@
         </div>
     </section>
 
-    <footer class="border-t border-chalk-line bg-white/60 py-6 text-center text-xs text-net-charcoal/65">
-        <p>&copy; {{ now('Asia/Makassar')->year }} {{ $settings['nama_desa'] }}. Seluruh hak cipta dilindungi.</p>
+    <!-- Footer -->
+    <footer class="border-t-[3px] border-[var(--nb-ink)] bg-[var(--nb-ink)] text-[var(--nb-paper)]">
+        <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-center font-mono text-[11px] font-bold uppercase tracking-[0.12em] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:text-left">
+            <p>&copy; {{ now('Asia/Makassar')->year }} {{ $settings['nama_desa'] }}</p>
+            <p>Seluruh hak cipta dilindungi</p>
+        </div>
     </footer>
 
     @include('landing.partials.bottom-tab-bar')

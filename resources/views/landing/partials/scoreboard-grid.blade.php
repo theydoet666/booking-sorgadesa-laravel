@@ -1,22 +1,20 @@
-<section id="jadwal" class="py-12 sm:py-16 border-t border-chalk-line scroll-mt-20" x-data="scoreboardGrid({
+<section id="jadwal" class="scroll-mt-20 border-t-[3px] border-[var(--nb-ink)] py-12 sm:py-16" x-data="scoreboardGrid({
     initialDate: @js($todayWita),
     jamBuka: @js(substr($settings['jam_buka'], 0, 5)),
     jamTutup: @js(substr($settings['jam_tutup'], 0, 5)),
     apiUrl: @js(route('api.jadwal'))
 })">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+        <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
-                <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-rattan-gold">
-                    {{ $settings['schedule_badge'] }}
-                </span>
-                <h2 class="mt-2 font-serif text-2xl sm:text-4xl font-bold text-court-green">{{ $settings['schedule_title'] }}</h2>
+                <span class="nb-badge nb-badge--danger">{{ $settings['schedule_badge'] }}</span>
+                <h2 class="mt-3 text-3xl uppercase sm:text-5xl">{{ $settings['schedule_title'] }}</h2>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" @click="shiftDate(-1)" class="rounded-xl border border-chalk-line bg-white px-3 py-2 text-xs font-semibold text-net-charcoal hover:border-court-green transition flex items-center gap-1">
-                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                    <span>Kemarin</span>
+            <div class="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+                <button type="button" @click="shiftDate(-1)" class="nb-btn nb-btn--ghost nb-btn--sm" aria-label="Hari sebelumnya">
+                    <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                    <span class="hidden sm:inline">Kemarin</span>
                 </button>
                 <input
                     type="date"
@@ -24,56 +22,56 @@
                     @change="fetchSchedule()"
                     min="{{ $todayWita }}"
                     @if ($maxDateWita !== '') max="{{ $maxDateWita }}" @endif
-                    class="rounded-xl border border-chalk-line bg-white px-3 py-2 text-xs font-mono text-net-charcoal focus:border-court-green focus:outline-none"
+                    class="nb-input w-auto! font-mono text-xs"
                     aria-label="Pilih tanggal jadwal"
                 >
-                <button type="button" @click="shiftDate(1)" class="rounded-xl border border-chalk-line bg-white px-3 py-2 text-xs font-semibold text-net-charcoal hover:border-court-green transition flex items-center gap-1">
-                    <span>Besok</span>
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <button type="button" @click="shiftDate(1)" class="nb-btn nb-btn--ghost nb-btn--sm" aria-label="Hari berikutnya">
+                    <span class="hidden sm:inline">Besok</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4"></i>
                 </button>
-                <button type="button" @click="fetchSchedule()" class="rounded-xl border border-court-green/30 bg-court-green/5 px-3 py-2 text-xs font-semibold text-court-green hover:bg-court-green/15 transition flex items-center gap-1" title="Segarkan jadwal">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }"></i>
+                <button type="button" @click="fetchSchedule()" class="nb-btn nb-btn--blue nb-btn--sm" title="Segarkan jadwal" aria-label="Segarkan jadwal">
+                    <i data-lucide="refresh-cw" class="h-3.5 w-3.5" :class="{ 'animate-spin': loading }"></i>
                     <span class="hidden sm:inline">Segarkan</span>
                 </button>
             </div>
         </div>
 
-        <div class="mb-5 flex items-center gap-2 overflow-x-auto pb-1">
+        <div class="mb-5 flex items-center gap-2 overflow-x-auto pb-2">
             <template x-for="chip in quickDates" :key="chip.ymd">
                 <button
                     type="button"
                     @click="selectDate(chip.ymd)"
-                    :class="selectedDate === chip.ymd
-                        ? 'bg-court-green text-shuttle-cream border-court-green'
-                        : 'bg-transparent text-net-charcoal border-chalk-line hover:border-court-green'"
-                    class="shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition"
+                    :class="selectedDate === chip.ymd ? 'nb-chip--active' : ''"
+                    class="nb-chip shrink-0"
                     x-text="chip.label"
                 ></button>
             </template>
         </div>
 
-        <div class="rounded-3xl border border-chalk-line bg-white/80 backdrop-blur-md p-4 sm:p-6 shadow-xs">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-chalk-line">
-                <h3 class="font-serif text-lg sm:text-xl font-bold text-court-green" x-text="formattedDateTitle"></h3>
-                <div class="flex flex-wrap items-center gap-4 text-xs">
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-white border border-court-green"></span> Tersedia</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-status-pending"></span> Pending</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-status-danger"></span> Terisi</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-status-inactive"></span> Tutup / Lewat</span>
+        <div class="nb-scoreboard">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[var(--nb-ink)] pb-4">
+                <h3 class="nb-display text-lg uppercase sm:text-xl" x-text="formattedDateTitle"></h3>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="nb-badge nb-badge--success">Tersedia</span>
+                    <span class="nb-badge nb-badge--pending">Pending</span>
+                    <span class="nb-badge nb-badge--danger">Terisi</span>
+                    <span class="nb-badge nb-badge--muted">Tutup / Lewat</span>
                 </div>
             </div>
 
-            <div x-show="errorMessage" x-cloak class="mb-4 rounded-xl border border-status-danger/30 bg-status-danger/10 px-4 py-3 text-sm text-status-danger" x-text="errorMessage"></div>
+            <div x-show="errorMessage" x-cloak class="nb-alert mb-4" x-text="errorMessage"></div>
 
-            <div class="overflow-x-auto max-h-[520px] overflow-y-auto -mx-2 px-2">
-                <table class="w-full min-w-[560px] border-separate border-spacing-1.5 text-xs">
-                    <thead class="sticky top-0 z-10 bg-white/95 backdrop-blur-xs">
+            <p class="mb-2 text-right font-mono text-[10px] font-bold uppercase tracking-[0.12em] md:hidden" aria-hidden="true">Geser tabel &rarr;</p>
+
+            <div class="nb-scroll -mx-1 max-h-[540px] overflow-x-auto overflow-y-auto px-1">
+                <table class="w-full min-w-[600px] text-xs">
+                    <thead class="sticky top-0 z-10 bg-white">
                         <tr>
-                            <th class="w-20 rounded-xl border border-chalk-line bg-shuttle-cream px-2.5 py-2.5 text-left font-mono font-semibold text-net-charcoal">Jam</th>
+                            <th class="nb-th w-20">Jam</th>
                             <template x-for="lap in courts" :key="lap.id">
-                                <th class="rounded-xl bg-court-green px-3 py-2.5 text-center font-semibold text-shuttle-cream">
-                                    <div class="text-sm font-serif" x-text="lap.nama"></div>
-                                    <div class="mt-0.5 text-[10px] font-mono text-smash-lime" x-text="formatRp(lap.harga_per_jam) + '/jam · ' + availableCount(lap.id) + ' slot'"></div>
+                                <th class="nb-th nb-th--court">
+                                    <div class="text-sm" x-text="lap.nama"></div>
+                                    <div class="mt-0.5 font-mono text-[10px] font-normal" x-text="formatRp(lap.harga_per_jam) + '/jam · ' + availableCount(lap.id) + ' slot'"></div>
                                 </th>
                             </template>
                         </tr>
@@ -81,38 +79,31 @@
                     <tbody>
                         <template x-for="slot in slots" :key="slot">
                             <tr>
-                                <td class="rounded-xl border border-chalk-line bg-shuttle-cream/60 px-2.5 py-2 font-mono font-semibold text-net-charcoal whitespace-nowrap" x-text="slot"></td>
+                                <td class="nb-td--time" x-text="slot"></td>
                                 <template x-for="lap in courts" :key="lap.id + '-' + slot">
                                     <td class="p-0">
                                         <template x-if="cellStatus(lap.id, slot) === 'Tersedia'">
                                             <button
                                                 type="button"
                                                 @click="openBooking(lap.id, slot)"
-                                                class="group w-full h-9 rounded-xl border border-chalk-line bg-white hover:bg-court-green hover:border-court-green hover:text-shuttle-cream text-court-green font-medium transition flex items-center justify-center gap-1"
+                                                :aria-label="'Pesan ' + lap.nama + ' pukul ' + slot"
+                                                class="nb-cell"
                                             >
-                                                <span class="group-hover:hidden text-[11px] font-mono text-net-charcoal/45" x-text="formatShortRp(lap.harga_per_jam)"></span>
-                                                <span class="hidden group-hover:inline text-[11px] font-semibold">+ Pesan</span>
+                                                <span class="nb-cell__price" x-text="formatShortRp(lap.harga_per_jam)"></span>
+                                                <span class="nb-cell__cta">+ Pesan</span>
                                             </button>
                                         </template>
                                         <template x-if="cellStatus(lap.id, slot) === 'Pending'">
-                                            <div class="w-full h-9 rounded-xl bg-status-pending/15 border border-status-pending/40 text-[#9A5B0B] font-semibold flex items-center justify-center cursor-not-allowed">
-                                                Pending
-                                            </div>
+                                            <div class="nb-cell nb-cell--pending">Pending</div>
                                         </template>
                                         <template x-if="cellStatus(lap.id, slot) === 'Terisi'">
-                                            <div class="w-full h-9 rounded-xl bg-status-danger/10 border border-status-danger/30 text-status-danger font-semibold flex items-center justify-center cursor-not-allowed">
-                                                Terisi
-                                            </div>
+                                            <div class="nb-cell nb-cell--occupied">Terisi</div>
                                         </template>
                                         <template x-if="cellStatus(lap.id, slot) === 'Tutup'">
-                                            <div class="w-full h-9 rounded-xl bg-status-inactive/25 text-net-charcoal/55 font-medium flex items-center justify-center cursor-not-allowed">
-                                                Tutup
-                                            </div>
+                                            <div class="nb-cell nb-cell--closed">Tutup</div>
                                         </template>
                                         <template x-if="cellStatus(lap.id, slot) === 'Lewat'">
-                                            <div class="w-full h-9 rounded-xl bg-chalk-line/50 text-net-charcoal/35 font-medium flex items-center justify-center cursor-not-allowed">
-                                                Lewat
-                                            </div>
+                                            <div class="nb-cell nb-cell--past">Lewat</div>
                                         </template>
                                     </td>
                                 </template>
