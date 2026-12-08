@@ -49,21 +49,21 @@
                     <span class="font-mono">01</span>
                     <span>Jadwal &amp; Data</span>
                 </button>
-                <button type="button" @click="step = 2" :class="step === 2 ? 'bg-[var(--nb-ink)] text-[var(--nb-paper)]' : 'bg-white text-[var(--nb-ink)]'" class="nb-btn justify-start!">
+                <button type="button" @click="goToStep2()" :class="step === 2 ? 'bg-[var(--nb-ink)] text-[var(--nb-paper)]' : 'bg-white text-[var(--nb-ink)]'" class="nb-btn justify-start!">
                     <span class="font-mono">02</span>
                     <span>Pembayaran</span>
                 </button>
             </div>
 
-            <div x-show="errorMsg" x-cloak class="nb-alert text-sm" x-text="errorMsg"></div>
+            <div x-show="errorMsg" x-cloak data-booking-error class="nb-alert text-sm" x-text="errorMsg"></div>
 
-            <form @submit.prevent="submit()" class="space-y-4">
+            <form @submit.prevent="submit()" novalidate class="space-y-4">
                 <!-- Step 1: Jadwal & Data Pemesan -->
                 <div x-show="step === 1" class="space-y-4">
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
                             <label class="nb-label">Lapangan</label>
-                            <select x-model="form.lapangan_id" required class="nb-select">
+                            <select x-model="form.lapangan_id" data-booking-field="lapangan_id" required class="nb-select">
                                 <template x-for="c in courts" :key="c.id">
                                     <option :value="c.id" x-text="c.nama + ' (' + formatRp(c.harga_per_jam) + '/jam)'"></option>
                                 </template>
@@ -71,14 +71,14 @@
                         </div>
                         <div>
                             <label class="nb-label">Tanggal</label>
-                            <input type="date" x-model="form.tanggal" :min="todayWita" :max="maxDateWita || null" required class="nb-input font-mono">
+                            <input type="date" x-model="form.tanggal" data-booking-field="tanggal" :min="todayWita" :max="maxDateWita || null" required class="nb-input font-mono">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 items-start gap-3 sm:grid-cols-3">
                         <div>
                             <label class="nb-label">Jam Mulai</label>
-                            <select x-model="form.jam_mulai" @change="syncEndTime()" required class="nb-select font-mono">
+                            <select x-model="form.jam_mulai" data-booking-field="jam_mulai" @change="syncEndTime()" required class="nb-select font-mono">
                                 <template x-for="t in startTimeOptions" :key="t">
                                     <option :value="t" x-text="t"></option>
                                 </template>
@@ -103,11 +103,11 @@
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
                             <label class="nb-label">Nama Lengkap</label>
-                            <input type="text" x-model="form.nama_pemesan" minlength="2" maxlength="100" required placeholder="Nama Anda" class="nb-input">
+                            <input type="text" x-model="form.nama_pemesan" data-booking-field="nama_pemesan" minlength="2" maxlength="100" required placeholder="Nama Anda" class="nb-input">
                         </div>
                         <div>
                             <label class="nb-label">No. WhatsApp</label>
-                            <input type="tel" x-model="form.no_hp" pattern="[0-9+]{9,15}" required placeholder="081234567890" class="nb-input font-mono">
+                            <input type="tel" x-model="form.no_hp" data-booking-field="no_hp" pattern="[0-9+]{9,15}" required placeholder="081234567890" class="nb-input font-mono">
                         </div>
                     </div>
 
@@ -121,7 +121,7 @@
                             <p class="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">Estimasi Biaya (<span x-text="durationText"></span>)</p>
                             <p class="mt-1 font-mono text-xl font-bold" x-text="formatRp(liveTotal)"></p>
                         </div>
-                        <button type="button" @click="step = 2" class="nb-btn nb-btn--lime">
+                        <button type="button" @click="goToStep2()" class="nb-btn nb-btn--lime">
                             Lanjut ke Pembayaran &rarr;
                         </button>
                     </div>

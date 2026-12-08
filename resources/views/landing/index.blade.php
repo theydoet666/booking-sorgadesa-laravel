@@ -629,6 +629,74 @@
                 close() {
                     this.isOpen = false;
                 },
+                showError(message, field = null) {
+                    this.errorMsg = message;
+                    this.$nextTick(() => {
+                        this.$el.querySelector('[data-booking-error]')?.scrollIntoView({
+                            block: 'center',
+                            behavior: 'smooth',
+                        });
+                        if (field) {
+                            this.focusField(field);
+                        }
+                    });
+                },
+                focusField(field) {
+                    const el = this.$el.querySelector(`[data-booking-field="${field}"]`);
+                    if (!el) {
+                        return;
+                    }
+                    // Tunggu sampai elemen benar-benar terlihat (x-show selesai dirender).
+                    const attempt = (remaining) => {
+                        if (el.offsetParent !== null) {
+                            el.focus({ preventScroll: true });
+                        } else if (remaining > 0) {
+                            requestAnimationFrame(() => attempt(remaining - 1));
+                        }
+                    };
+                    attempt(5);
+                },
+                validateStep1() {
+                    const f = this.form;
+                    f.nama_pemesan = String(f.nama_pemesan || '').trim();
+                    f.no_hp = String(f.no_hp || '').trim();
+
+                    let message = '';
+                    let field = null;
+                    if (!f.lapangan_id) {
+                        message = 'Silakan pilih lapangan terlebih dahulu.';
+                        field = 'lapangan_id';
+                    } else if (!f.tanggal) {
+                        message = 'Silakan pilih tanggal bermain.';
+                        field = 'tanggal';
+                    } else if (!f.jam_mulai) {
+                        message = 'Silakan pilih jam mulai.';
+                        field = 'jam_mulai';
+                    } else if (!f.jam_selesai || toMin(f.jam_selesai) <= toMin(f.jam_mulai)) {
+                        message = 'Jam selesai harus lebih lambat dari jam mulai.';
+                        field = 'jam_mulai';
+                    } else if (f.nama_pemesan.length < 2) {
+                        message = 'Nama lengkap minimal 2 karakter.';
+                        field = 'nama_pemesan';
+                    } else if (!/^[0-9+]{9,15}$/.test(f.no_hp)) {
+                        message = 'Nomor WhatsApp harus 9–15 digit angka (boleh diawali +).';
+                        field = 'no_hp';
+                    }
+
+                    if (message !== '') {
+                        this.step = 1;
+                        this.showError(message, field);
+                        return false;
+                    }
+
+                    this.errorMsg = '';
+                    return true;
+                },
+                goToStep2() {
+                    if (this.validateStep1()) {
+                        this.step = 2;
+                    }
+                },
                 syncEndTime() {
                     const minEnd = toMin(this.form.jam_mulai) + 30;
                     const maxEnd = toMin(cfg.jamTutup);
@@ -653,6 +721,10 @@
                     }, 1000);
                 },
                 async submit() {
+                    if (!this.validateStep1()) {
+                        return;
+                    }
+
                     this.errorMsg = '';
                     this.submitting = true;
                     try {
