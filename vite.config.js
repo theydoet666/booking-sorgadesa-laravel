@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/css/landing.css', 'resources/js/app.js', 'resources/js/booking-proof.js'],
+            input: ['resources/css/app.css', 'resources/css/landing.css', 'resources/js/app.js', 'resources/js/booking-proof.js', 'resources/js/booking-scan.js'],
             refresh: true,
         }),
         tailwindcss(),

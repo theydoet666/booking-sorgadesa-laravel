@@ -75,10 +75,16 @@
                         <button type="submit" class="rounded-xl bg-court-green px-4 py-2 text-xs font-semibold text-shuttle-cream hover:bg-court-green/90 transition">Terapkan</button>
                         <a href="{{ route('admin.bookings.index') }}" class="rounded-xl border border-chalk-line bg-white px-3 py-2 text-xs font-semibold hover:bg-chalk-line transition">Reset</a>
                     </div>
-                    <button type="button" @click="$dispatch('open-modal', 'add-booking')" class="rounded-xl bg-rattan-gold px-4 py-2 text-xs font-semibold text-white hover:opacity-90 transition inline-flex items-center gap-1.5">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Tambah Booking Walk-In</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="{{ route('admin.bookings.scan') }}" class="rounded-xl border border-court-green/30 bg-white px-4 py-2 text-xs font-semibold text-court-green hover:bg-court-green/10 transition inline-flex items-center gap-1.5">
+                            <i data-lucide="scan-line" class="w-4 h-4"></i>
+                            <span>Scan Booking</span>
+                        </a>
+                        <button type="button" @click="$dispatch('open-modal', 'add-booking')" class="rounded-xl bg-rattan-gold px-4 py-2 text-xs font-semibold text-white hover:opacity-90 transition inline-flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah Booking Walk-In</span>
+                        </button>
+                    </div>
                 </div>
             </form>
         </x-glass-card>

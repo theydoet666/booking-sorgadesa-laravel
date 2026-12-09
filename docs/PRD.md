@@ -173,7 +173,7 @@ Prioritas: **P0** wajib untuk rilis, **P1** penting, **P2** nilai tambah.
 | FR-BKG-08 | Tidak ada hapus permanen di UI (hanya batalkan), konsisten dengan sistem asli. | P0 |
 | FR-BKG-09 | **Struk bukti booking** 58mm (auto-print): header desa/logo/alamat/WA, kode, nama/no HP, sumber, lapangan, tanggal & jam + durasi, total, status booking, status pembayaran, dibayar, sisa tagihan, riwayat pembayaran, instruksi transfer + rekening + QRIS bila belum lunas, catatan, stempel `LUNAS`/`DP`/`DIBATALKAN`, footer syarat + waktu cetak. Tombol **Cetak** di setiap baris Kelola Booking. | P0 |
 | FR-BKG-10 | **Kuitansi pembayaran** 58mm per baris `booking_pembayaran`: nomor `KWT-XX`, nama pemesan, booking, lapangan/jadwal, nominal, metode, petugas, catatan, ringkasan total/dibayar/sisa. Dapat dibuka admin dan pelanggan via **signed URL** 7 hari. | P0 |
-| FR-BKG-11 | *(Direncanakan)* Halaman admin dapat **memindai QR** pada voucher bukti booking untuk membuka data booking terkait. QR berisi `kode_booking` (tanpa PII). | P2 |
+| FR-BKG-11 | Halaman admin **Scan Booking** memindai QR pada voucher bukti booking (berisi `kode_booking`, tanpa PII) via kamera (`html5-qrcode`) atau input kode manual, lalu menampilkan detail booking + aksi cepat (Konfirmasi / Selesai / Batalkan / Pembayaran / Cetak). | P2 |
 
 ### 5.5 Modul Jadwal Rutin Member
 

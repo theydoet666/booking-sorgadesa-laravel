@@ -88,6 +88,8 @@ Pesan login: kredensial salah → "Username atau kata sandi salah. (Sisa N perco
 |---|---|---|---|---|
 | GET | `/admin/bookings` | `admin.bookings.index` | Staf | Query: `q`, `status`, `pembayaran`, `tanggal`, `urut` (`terbaru`,`terlama`,`tanggal_asc`,`tanggal_desc`,`nama_asc`,`biaya_desc`), `per_page` (5/10), `page` |
 | POST | `/admin/bookings` | `admin.bookings.store` | Staf | Walk-in (sumber Admin) |
+| GET | `/admin/bookings/scan` | `admin.bookings.scan` | Staf | Halaman scan QR voucher bukti booking (kamera + input kode manual) |
+| GET | `/admin/bookings/scan/lookup` | `admin.bookings.scan.lookup` | Staf | JSON lookup booking by `?code=` (`kode_booking`, case-insensitive) |
 | PUT | `/admin/bookings/{booking}` | `admin.bookings.update` | Staf | Ubah data (BR-14, FR-BKG-06) |
 | PATCH | `/admin/bookings/{booking}/status` | `admin.bookings.status` | Staf | `{status: Dikonfirmasi|Selesai|Dibatalkan}` |
 | PATCH | `/admin/bookings/{booking}/pembayaran` | `admin.bookings.payment` | Staf | `{status_pembayaran, nominal_dibayar?}` (dipertahankan; menulis ke ledger) |

@@ -11,6 +11,7 @@
         "alpinejs": "^3.17.6",
         "concurrently": "^10.0.3",
         "html-to-image": "^1.11.13",
+        "html5-qrcode": "^2.3.9",
         "laravel-vite-plugin": "^3.1",
         "lucide": "^1.87.0",
         "sweetalert2": "^11.26.26",

@@ -20,10 +20,13 @@ use App\Services\BookingService;
 use App\Services\DTO\NewBooking;
 use App\Services\SettingService;
 use App\Support\Rupiah;
+use App\Support\TimeSlots;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -91,6 +94,78 @@ class BookingController extends Controller
                 'tanggal' => $tanggal,
                 'urut' => $urut,
                 'per_page' => $perPage,
+            ],
+        ]);
+    }
+
+    public function scan(): View
+    {
+        $this->authorize('viewAny', Booking::class);
+
+        return view('admin.bookings.scan');
+    }
+
+    public function scanLookup(Request $request): JsonResponse
+    {
+        $this->authorize('viewAny', Booking::class);
+
+        $code = strtoupper(trim((string) $request->query('code', '')));
+
+        if ($code === '') {
+            return response()->json(['found' => false, 'message' => 'Kode booking kosong.']);
+        }
+
+        $booking = Booking::query()
+            ->with(['lapangan', 'pembayaran'])
+            ->where('kode_booking', $code)
+            ->first();
+
+        if ($booking === null) {
+            return response()->json(['found' => false, 'message' => "Kode {$code} tidak ditemukan."]);
+        }
+
+        $this->authorize('view', $booking);
+
+        $isTerminal = in_array(
+            $booking->status_booking,
+            [StatusBooking::Selesai, StatusBooking::Dibatalkan],
+            true,
+        );
+
+        return response()->json([
+            'found' => true,
+            'booking' => [
+                'id' => $booking->id,
+                'kode_booking' => $booking->kode_booking,
+                'nama_pemesan' => $booking->nama_pemesan,
+                'no_hp' => $booking->no_hp,
+                'catatan' => $booking->catatan ?? '',
+                'lapangan' => $booking->lapangan?->nama_lapangan ?? '-',
+                'tanggal' => $booking->tanggal->copy()->locale('id')->translatedFormat('l, d F Y'),
+                'jam' => substr($booking->jam_mulai, 0, 5).' – '.substr($booking->jam_selesai, 0, 5).' WITA',
+                'durasi' => rtrim(rtrim(number_format(TimeSlots::durationHours($booking->jam_mulai, $booking->jam_selesai), 2, ',', '.'), '0'), ',').' jam',
+                'total' => (float) $booking->total_harga,
+                'dibayar' => (float) $booking->nominal_dibayar,
+                'sisa' => $booking->sisaTagihan(),
+                'status_booking' => $booking->status_booking->value,
+                'status_pembayaran' => $booking->status_pembayaran->value,
+                'sumber' => $booking->sumber_booking->value,
+                'terminal' => $isTerminal,
+                'urls' => [
+                    'status' => route('admin.bookings.status', $booking),
+                    'payment_record' => route('admin.bookings.payment.record', $booking),
+                    'struk' => route('admin.bookings.struk', $booking),
+                ],
+                'pembayaran' => $booking->pembayaran->map(fn (BookingPembayaran $p): array => [
+                    'id' => $p->id,
+                    'tanggal' => $p->tanggal->format('d/m/Y H:i'),
+                    'nominal' => (float) $p->nominal,
+                    'metode' => $p->metode_bayar->value,
+                    'catatan' => $p->catatan ?? '',
+                    'petugas' => $p->petugas_nama,
+                    'cetak_url' => route('admin.bookings.pembayaran.struk', $p),
+                    'public_url' => URL::temporarySignedRoute('booking.pembayaran.struk', now()->addDays(7), ['pembayaran' => $p->id]),
+                ])->values(),
             ],
         ]);
     }

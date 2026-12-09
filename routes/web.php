@@ -47,6 +47,8 @@ Route::prefix('admin')->middleware(['auth', 'active.staff'])->group(function ():
 
     Route::get('/bookings', [BookingController::class, 'index'])->name('admin.bookings.index');
     Route::post('/bookings', [BookingController::class, 'store'])->name('admin.bookings.store');
+    Route::get('/bookings/scan', [BookingController::class, 'scan'])->name('admin.bookings.scan');
+    Route::get('/bookings/scan/lookup', [BookingController::class, 'scanLookup'])->name('admin.bookings.scan.lookup');
     Route::put('/bookings/{booking}', [BookingController::class, 'update'])->name('admin.bookings.update');
     Route::patch('/bookings/{booking}/status', [BookingController::class, 'transition'])->name('admin.bookings.status');
     Route::patch('/bookings/{booking}/pembayaran', [BookingController::class, 'updatePayment'])->name('admin.bookings.payment');
