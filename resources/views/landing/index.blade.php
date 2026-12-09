@@ -574,6 +574,7 @@
                 cooldownTimer: null,
                 errorMsg: '',
                 successData: null,
+                waConfirmed: false,
                 form: {
                     lapangan_id: cfg.courts[0]?.id || '',
                     tanggal: cfg.todayWita,
@@ -618,6 +619,7 @@
                 openWith(detail = {}) {
                     this.step = 1;
                     this.successData = null;
+                    this.waConfirmed = false;
                     this.errorMsg = '';
                     this.form.lapangan_id = detail.lapangan_id || this.courts[0]?.id || '';
                     this.form.tanggal = detail.tanggal || this.todayWita;
@@ -627,6 +629,12 @@
                     this.$nextTick(() => window.initLucideIcons?.());
                 },
                 close() {
+                    // Setelah booking berhasil, wajib konfirmasi via WhatsApp
+                    // sebelum pelanggan dapat menutup layar ini.
+                    if (this.successData && !this.waConfirmed) {
+                        return;
+                    }
+
                     this.isOpen = false;
                 },
                 showError(message, field = null) {
@@ -740,6 +748,7 @@
                         const data = await res.json();
                         if (res.status === 201) {
                             this.successData = data;
+                            this.waConfirmed = false;
                             this.startCooldown(15);
                             window.dispatchEvent(new CustomEvent('booking-created'));
                             this.$nextTick(() => window.initLucideIcons?.());

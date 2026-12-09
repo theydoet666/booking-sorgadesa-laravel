@@ -236,6 +236,7 @@
                     :href="successData?.wa_link"
                     target="_blank"
                     rel="noopener noreferrer"
+                    @click="waConfirmed = true"
                     class="nb-btn nb-btn--green flex-1 py-3!"
                 >
                     <i data-lucide="message-circle" class="h-4 w-4"></i>
@@ -243,7 +244,10 @@
                 </a>
                 <a
                     x-show="successData?.struk_url"
-                    :href="successData?.struk_url"
+                    :href="waConfirmed ? successData?.struk_url : null"
+                    :tabindex="waConfirmed ? null : -1"
+                    :aria-disabled="!waConfirmed"
+                    :class="!waConfirmed && 'pointer-events-none cursor-not-allowed opacity-40'"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="nb-btn nb-btn--ghost"
@@ -251,10 +255,19 @@
                     <i data-lucide="printer" class="h-4 w-4"></i>
                     <span>Cetak Bukti</span>
                 </a>
-                <button type="button" @click="close()" class="nb-btn nb-btn--ghost">
+                <button
+                    type="button"
+                    @click="close()"
+                    :disabled="!waConfirmed"
+                    class="nb-btn nb-btn--ghost"
+                >
                     Selesai
                 </button>
             </div>
+
+            <p x-show="!waConfirmed" class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--nb-ink)]/70">
+                Klik <span class="underline">Konfirmasi via WhatsApp</span> dulu untuk membuka Cetak Bukti &amp; Selesai.
+            </p>
         </div>
     </div>
 </div>

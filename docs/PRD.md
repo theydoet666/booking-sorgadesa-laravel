@@ -132,7 +132,7 @@ Prioritas: **P0** wajib untuk rilis, **P1** penting, **P2** nilai tambah.
 | FR-LND-05 | Data jadwal publik diambil lewat endpoint JSON `GET /api/jadwal?tanggal=` yang **tidak memuat nama/no. HP** pemesan (setara view `public_jadwal_lapangan`). | P0 |
 | FR-LND-06 | Modal booking (bottom sheet di mobile, dialog di desktop) dengan field: lapangan (hanya `Aktif`), tanggal, jam mulai (08:00–21:30 step 30), jam selesai (> mulai, ≤ jam tutup), nama, no. WA, catatan; **total harga live**. | P0 |
 | FR-LND-07 | Panel pembayaran: tab **Transfer Bank** (bank, no. rekening, atas nama, tombol *Salin* ke clipboard) dan tab **QRIS** (gambar, nama merchant, NMID, tombol *Unduh* → `QRIS-Sorga-Desa-Belega.png`). Metode ini **tidak disimpan** pada booking. | P0 |
-| FR-LND-08 | Setelah sukses: tampilkan ID booking, ringkasan, dan link WhatsApp admin dengan pesan terformat (BR-30). | P0 |
+| FR-LND-08 | Setelah sukses: tampilkan ID booking, ringkasan, link WhatsApp admin dengan pesan terformat (BR-30), dan tombol **Cetak Bukti** (signed URL 7 hari). **Gerbang konfirmasi**: tombol *Cetak Bukti* dan *Selesai* (serta tutup modal via backdrop/ESC) baru aktif setelah pelanggan menekan **Konfirmasi via WhatsApp**. | P0 |
 | FR-LND-09 | Galeri foto (hanya `Aktif`, urut `urutan`) dan carousel testimoni (hanya `Aktif`; 3 kartu desktop, 2 mobile; rating bintang; badge platform). | P1 |
 | FR-LND-10 | Kontak: tombol WhatsApp admin, embed Google Maps (divalidasi BR-33), ikon sosial media (divalidasi BR-34). | P1 |
 | FR-LND-11 | Mobile: *Bottom Tab Bar* fixed dengan FAB tengah untuk memesan. Tampilan "terasa seperti aplikasi". | P1 |
