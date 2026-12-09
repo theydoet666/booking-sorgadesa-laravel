@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\BookingPembayaran;
 use App\Services\SettingService;
+use App\Support\BookingQr;
 use Illuminate\View\View;
 
 /**
@@ -18,9 +19,10 @@ class PublicReceiptController extends Controller
     {
         $booking->load(['lapangan', 'pembayaran.user']);
 
-        return view('receipts.booking', [
+        return view('receipts.booking-proof', [
             'booking' => $booking,
             'settings' => $settingService->all(),
+            'qrSvg' => BookingQr::svg($booking->kode_booking),
         ]);
     }
 

@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\BookingPembayaran;
 use App\Models\Lapangan;
 use App\Models\User;
+use App\Support\BookingQr;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
@@ -165,7 +166,12 @@ test('struk publik hanya dapat diakses lewat signed URL', function () {
     $strukBooking = URL::temporarySignedRoute('booking.struk', now()->addDays(7), ['booking' => $booking->id]);
     $strukPembayaran = URL::temporarySignedRoute('booking.pembayaran.struk', now()->addDays(7), ['pembayaran' => $pembayaran->id]);
 
-    $this->get($strukBooking)->assertOk()->assertSee('Bukti Booking Lapangan');
+    $this->get($strukBooking)->assertOk()
+        ->assertSee('Bukti Booking Lapangan')
+        ->assertSee('data-proof-card', false)
+        ->assertSee('data-proof-qr', false)
+        ->assertSee('Scan saat datang')
+        ->assertSee('Simpan PNG');
     $this->get($strukPembayaran)->assertOk()->assertSee('Kuitansi Pembayaran');
 
     $this->get("/struk-booking/{$booking->id}")->assertStatus(403);
@@ -190,8 +196,21 @@ test('response booking publik menyertakan struk_url bertanda tangan yang bisa di
         $url = $resp->json('struk_url');
         expect($url)->toBeString();
 
-        $this->get($url)->assertOk()->assertSee('Bukti Booking Lapangan')->assertSee('Pemain Publik');
+        $this->get($url)->assertOk()
+            ->assertSee('Bukti Booking Lapangan')
+            ->assertSee('Pemain Publik')
+            ->assertSee('data-proof-card', false)
+            ->assertSee('data-proof-qr', false);
     } finally {
         Carbon::setTestNow();
     }
+});
+
+test('qr identitas booking dihasilkan sebagai svg inline tanpa deklarasi xml', function () {
+    $svg = BookingQr::svg('BK-20261209-ABCD1234', 240, 1);
+
+    expect($svg)->toStartWith('<svg')
+        ->not->toContain('<?xml')
+        ->toContain('viewBox')
+        ->toContain('<path');
 });

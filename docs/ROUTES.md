@@ -12,7 +12,7 @@ Semua rute tulis (`POST/PUT/PATCH/DELETE`) memakai CSRF. Kode galat: `401` belum
 | GET | `/` | `landing` | T | Landing page (SSR) |
 | GET | `/api/jadwal` | `api.jadwal` | T | Jadwal publik tanpa PII. Throttle 60/menit/IP |
 | POST | `/booking` | `booking.store` | T | Ajukan booking. Throttle 5/menit/IP + jeda 15 dtk/sesi |
-| GET | `/struk-booking/{booking}` | `booking.struk` | T | Bukti booking 58mm, wajib **signed URL** (7 hari). Tanpa signature → `403` |
+| GET | `/struk-booking/{booking}` | `booking.struk` | T | **Voucher bukti booking** (bukan struk thermal 58mm) dengan QR identitas booking + tombol Simpan PNG/Cetak; wajib **signed URL** (7 hari). Tanpa signature → `403` |
 | GET | `/struk-pembayaran/{pembayaran}` | `booking.pembayaran.struk` | T | Kuitansi pembayaran 58mm, wajib **signed URL** (7 hari). Tanpa signature → `403` |
 | GET | `/sitemap.xml` | `sitemap` | T | Sitemap |
 | GET | `/robots.txt` | — | T | Statis di `public/` |
