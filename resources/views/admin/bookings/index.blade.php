@@ -5,30 +5,26 @@
 @section('content')
     <div x-data="{
         editBooking: null,
+        pembayaranBooking: null,
         openEdit(b) {
             this.editBooking = b;
             $dispatch('open-modal', 'edit-booking');
         },
+        openPembayaran(b) {
+            this.pembayaranBooking = b;
+            $dispatch('open-modal', 'pembayaran-booking');
+        },
+        async copyLink(url) {
+            try {
+                await navigator.clipboard.writeText(url);
+                window.SorgaAlert.success('Link disalin', 'Kirimkan link kuitansi ini ke pelanggan.');
+            } catch {
+                window.prompt('Salin link berikut:', url);
+            }
+        },
         async confirmAction(form, title, text) {
             const ok = await window.SorgaAlert.confirm(title, text);
             if (ok) form.submit();
-        },
-        async promptDp(form, totalHarga) {
-            const { value: nominal } = await window.Swal.fire({
-                title: 'Masukkan Nominal DP',
-                input: 'number',
-                inputLabel: 'Harus lebih dari Rp 0 dan kurang dari Rp ' + Math.round(totalHarga).toLocaleString('id-ID'),
-                inputAttributes: { min: 1, max: Math.max(1, Math.round(totalHarga) - 1), step: 1000 },
-                showCancelButton: true,
-                confirmButtonText: 'Simpan DP',
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#1B4A3F',
-                background: '#F7F4EC',
-            });
-            if (nominal) {
-                form.querySelector('input[name=nominal_dibayar]').value = nominal;
-                form.submit();
-            }
         }
     }">
         <!-- Filter & Action Bar -->
@@ -182,23 +178,41 @@
                                             </button>
                                         </div>
 
-                                        @if (! $isTerminal)
-                                            <div class="flex flex-wrap justify-end gap-1">
-                                                @if ($b->status_pembayaran !== \App\Enums\StatusPembayaran::Lunas)
-                                                    <form method="POST" action="{{ route('admin.bookings.payment', $b) }}" @submit.prevent="confirmAction($el, 'Tandai Lunas?', 'Nominal dibayar akan disetel penuh sesuai total harga.')">
-                                                        @csrf @method('PATCH')
-                                                        <input type="hidden" name="status_pembayaran" value="Lunas">
-                                                        <button type="submit" class="rounded-lg border border-court-green/30 px-2 py-0.5 text-[10px] font-semibold text-court-green hover:bg-court-green/10">Set Lunas</button>
-                                                    </form>
-                                                @endif
-                                                <form method="POST" action="{{ route('admin.bookings.payment', $b) }}" @submit.prevent="promptDp($el, {{ (float) $b->total_harga }})">
-                                                    @csrf @method('PATCH')
-                                                    <input type="hidden" name="status_pembayaran" value="DP">
-                                                    <input type="hidden" name="nominal_dibayar" value="0">
-                                                    <button type="submit" class="rounded-lg border border-status-pending/40 px-2 py-0.5 text-[10px] font-semibold text-[#9A5B0B] hover:bg-status-pending/15">Set DP</button>
-                                                </form>
-                                            </div>
-                                        @endif
+                                        <div class="flex flex-wrap justify-end gap-1">
+                                            <a
+                                                href="{{ route('admin.bookings.struk', $b) }}"
+                                                target="_blank"
+                                                class="rounded-lg border border-chalk-line bg-white px-2 py-0.5 text-[10px] font-semibold hover:bg-chalk-line inline-flex items-center gap-1"
+                                            >
+                                                <i data-lucide="printer" class="w-3 h-3"></i>
+                                                <span>Cetak</span>
+                                            </a>
+                                            <button
+                                                type="button"
+                                                @click="openPembayaran(@js([
+                                                    'kode_booking' => $b->kode_booking,
+                                                    'action' => route('admin.bookings.payment.record', $b),
+                                                    'total' => (float) $b->total_harga,
+                                                    'dibayar' => (float) $b->nominal_dibayar,
+                                                    'sisa' => $b->sisaTagihan(),
+                                                    'nominal' => $b->sisaTagihan(),
+                                                    'batal' => $b->status_booking === \App\Enums\StatusBooking::Dibatalkan,
+                                                    'pembayaran' => $b->pembayaran->map(fn ($p) => [
+                                                        'id' => $p->id,
+                                                        'tanggal' => $p->tanggal->format('d/m/Y H:i'),
+                                                        'nominal' => (float) $p->nominal,
+                                                        'metode' => $p->metode_bayar->value,
+                                                        'catatan' => $p->catatan ?? '',
+                                                        'petugas' => $p->petugas_nama,
+                                                        'cetak_url' => route('admin.bookings.pembayaran.struk', $p),
+                                                        'public_url' => \Illuminate\Support\Facades\URL::temporarySignedRoute('booking.pembayaran.struk', now()->addDays(7), ['pembayaran' => $p->id]),
+                                                    ])->values(),
+                                                ]))"
+                                                class="rounded-lg border border-court-green/30 bg-white px-2 py-0.5 text-[10px] font-semibold text-court-green hover:bg-court-green/10"
+                                            >
+                                                Pembayaran
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -324,5 +338,126 @@
                 </form>
             </template>
         </x-modal>
+
+        <!-- Modal Pembayaran Booking -->
+        <x-modal name="pembayaran-booking" title="Pembayaran Booking">
+            <template x-if="pembayaranBooking">
+                <div class="space-y-4">
+                    <div>
+                        <p class="font-mono text-xs font-semibold text-rattan-gold" x-text="pembayaranBooking.kode_booking"></p>
+                        <div class="mt-2 grid grid-cols-3 gap-2 text-center">
+                            <div class="rounded-xl border border-chalk-line bg-white p-2">
+                                <p class="text-[10px] font-semibold uppercase tracking-wider text-net-charcoal/60">Total</p>
+                                <p class="font-mono text-xs font-bold text-net-charcoal" x-text="formatRp(pembayaranBooking.total)"></p>
+                            </div>
+                            <div class="rounded-xl border border-chalk-line bg-white p-2">
+                                <p class="text-[10px] font-semibold uppercase tracking-wider text-net-charcoal/60">Dibayar</p>
+                                <p class="font-mono text-xs font-bold text-court-green" x-text="formatRp(pembayaranBooking.dibayar)"></p>
+                            </div>
+                            <div class="rounded-xl border border-chalk-line bg-white p-2">
+                                <p class="text-[10px] font-semibold uppercase tracking-wider text-net-charcoal/60">Sisa</p>
+                                <p class="font-mono text-xs font-bold" :class="pembayaranBooking.sisa > 0 ? 'text-status-danger' : 'text-court-green'" x-text="formatRp(pembayaranBooking.sisa)"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-net-charcoal/70 mb-1.5">Riwayat Pembayaran</p>
+                        <template x-if="pembayaranBooking.pembayaran.length === 0">
+                            <p class="rounded-xl border border-dashed border-chalk-line bg-white/50 px-3 py-3 text-center text-xs text-net-charcoal/60">Belum ada pembayaran.</p>
+                        </template>
+                        <div class="max-h-44 space-y-1.5 overflow-y-auto">
+                            <template x-for="p in pembayaranBooking.pembayaran" :key="p.id">
+                                <div class="flex items-center justify-between gap-2 rounded-xl border border-chalk-line bg-white p-2 text-[11px]">
+                                    <div class="min-w-0">
+                                        <p class="font-mono font-semibold text-net-charcoal" x-text="formatRp(p.nominal) + ' · ' + p.metode"></p>
+                                        <p class="text-net-charcoal/60" x-text="p.tanggal + (p.catatan ? ' · ' + p.catatan : '')"></p>
+                                    </div>
+                                    <div class="flex shrink-0 gap-1">
+                                        <a
+                                            :href="p.cetak_url"
+                                            target="_blank"
+                                            class="rounded-lg border border-chalk-line bg-white px-2 py-1 font-semibold hover:bg-chalk-line"
+                                        >Cetak</a>
+                                        <button
+                                            type="button"
+                                            @click="copyLink(p.public_url)"
+                                            class="rounded-lg border border-court-green/30 bg-white px-2 py-1 font-semibold text-court-green hover:bg-court-green/10"
+                                        >Link</button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <div x-show="pembayaranBooking.batal" class="rounded-xl border border-status-danger/30 bg-status-danger/10 px-3 py-2 text-xs text-status-danger">
+                        Booking sudah dibatalkan — pembayaran baru tidak dapat dicatat.
+                    </div>
+
+                    <div x-show="!pembayaranBooking.batal && pembayaranBooking.sisa <= 0" class="rounded-xl border border-court-green/30 bg-court-green/10 px-3 py-2 text-xs text-court-green">
+                        Booking sudah lunas. Tidak ada sisa tagihan.
+                    </div>
+
+                    <form
+                        x-show="!pembayaranBooking.batal && pembayaranBooking.sisa > 0"
+                        method="POST"
+                        :action="pembayaranBooking.action"
+                        class="space-y-3 border-t border-chalk-line pt-3"
+                    >
+                        @csrf
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Nominal</label>
+                                <input
+                                    type="number"
+                                    name="nominal"
+                                    x-model.number="pembayaranBooking.nominal"
+                                    min="1"
+                                    step="any"
+                                    required
+                                    class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2 text-sm font-mono focus:border-court-green focus:outline-none"
+                                >
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Metode</label>
+                                <select name="metode_bayar" class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2 text-sm">
+                                    @foreach (\App\Enums\MetodeBayar::cases() as $mb)
+                                        <option value="{{ $mb->value }}">{{ $mb->value }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            <button
+                                type="button"
+                                @click="pembayaranBooking.nominal = pembayaranBooking.sisa"
+                                :disabled="pembayaranBooking.sisa <= 0"
+                                class="rounded-lg border border-chalk-line bg-shuttle-cream px-2.5 py-1 text-[11px] font-semibold hover:bg-chalk-line disabled:opacity-40 transition"
+                            >
+                                Lunasi sisa (<span x-text="formatRp(pembayaranBooking.sisa)"></span>)
+                            </button>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/80 mb-1">Catatan (Opsional)</label>
+                            <input type="text" name="catatan" maxlength="255" placeholder="Misal: DP atau pelunasan" class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2 text-sm">
+                        </div>
+
+                        <div class="flex flex-wrap justify-end gap-2 pt-1">
+                            <button type="button" @click="$dispatch('close-modal', 'pembayaran-booking')" class="rounded-xl border border-chalk-line px-4 py-2 text-sm font-medium">Batal</button>
+                            <button type="submit" name="aksi" value="simpan" class="rounded-xl border border-court-green/30 bg-white px-4 py-2 text-sm font-semibold text-court-green hover:bg-court-green/10 transition">Simpan</button>
+                            <button type="submit" name="aksi" value="simpan_cetak" class="rounded-xl bg-court-green px-4 py-2 text-sm font-semibold text-shuttle-cream hover:bg-court-green/90 transition">Simpan &amp; Cetak</button>
+                        </div>
+                    </form>
+                </div>
+            </template>
+        </x-modal>
     </div>
+
+    <script>
+        function formatRp(val) {
+            return 'Rp ' + Math.round(Number(val || 0)).toLocaleString('id-ID');
+        }
+    </script>
 @endsection

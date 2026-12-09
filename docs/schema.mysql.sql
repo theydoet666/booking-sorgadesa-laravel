@@ -191,8 +191,28 @@ CREATE TABLE `booking_slot` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
--- 8. produk
+-- 7b. booking_pembayaran — ledger pembayaran booking (DP / pelunasan)
+--     booking.nominal_dibayar = Σ nominal; status_pembayaran diturunkan service.
 -- -----------------------------------------------------------------------------
+CREATE TABLE `booking_pembayaran` (
+  `id`            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `booking_id`    BIGINT UNSIGNED NOT NULL,
+  `tanggal`       DATETIME        NOT NULL,
+  `nominal`       DECIMAL(12,2)   NOT NULL,
+  `metode_bayar`  VARCHAR(20)     NOT NULL DEFAULT 'Tunai',
+  `catatan`       VARCHAR(255)    NULL,
+  `user_id`       BIGINT UNSIGNED NULL,
+  `petugas_nama`  VARCHAR(100)    NOT NULL DEFAULT 'Sistem',
+  `created_at`    TIMESTAMP       NULL,
+  `updated_at`    TIMESTAMP       NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_bayar_booking` (`booking_id`),
+  KEY `idx_bayar_tanggal` (`tanggal`),
+  CONSTRAINT `fk_bayar_booking` FOREIGN KEY (`booking_id`) REFERENCES `booking` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_bayar_user`    FOREIGN KEY (`user_id`)    REFERENCES `users`   (`id`) ON DELETE SET NULL,
+  CONSTRAINT `chk_bayar_metode`  CHECK (`metode_bayar` IN ('Tunai','QRIS','Transfer')),
+  CONSTRAINT `chk_bayar_nominal` CHECK (`nominal` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE `produk` (
   `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `kode_produk` VARCHAR(30)   NOT NULL,
@@ -223,6 +243,8 @@ CREATE TABLE `transaksi_pos` (
   `tanggal`         DATETIME      NOT NULL,
   `booking_id`      BIGINT UNSIGNED NULL,
   `total_belanja`   DECIMAL(12,2) NOT NULL,
+  `nominal_bayar`   DECIMAL(12,2) NULL,
+  `kembalian`       DECIMAL(12,2) NULL,
   `metode_bayar`    VARCHAR(20)   NOT NULL DEFAULT 'Tunai',
   `user_id`         BIGINT UNSIGNED NULL,
   `kasir_nama`      VARCHAR(100)  NOT NULL,
@@ -236,7 +258,8 @@ CREATE TABLE `transaksi_pos` (
   CONSTRAINT `fk_trx_booking` FOREIGN KEY (`booking_id`) REFERENCES `booking` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_trx_user`    FOREIGN KEY (`user_id`)    REFERENCES `users`   (`id`) ON DELETE SET NULL,
   CONSTRAINT `chk_trx_metode` CHECK (`metode_bayar` IN ('Tunai','QRIS','Transfer')),
-  CONSTRAINT `chk_trx_total`  CHECK (`total_belanja` >= 0)
+  CONSTRAINT `chk_trx_total`  CHECK (`total_belanja` >= 0),
+  CONSTRAINT `chk_trx_bayar`  CHECK ((`nominal_bayar` IS NULL OR `nominal_bayar` >= 0) AND (`kembalian` IS NULL OR `kembalian` >= 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------

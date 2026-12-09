@@ -241,6 +241,16 @@
                     <i data-lucide="message-circle" class="h-4 w-4"></i>
                     <span>Konfirmasi via WhatsApp</span>
                 </a>
+                <a
+                    x-show="successData?.struk_url"
+                    :href="successData?.struk_url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="nb-btn nb-btn--ghost"
+                >
+                    <i data-lucide="printer" class="h-4 w-4"></i>
+                    <span>Cetak Bukti</span>
+                </a>
                 <button type="button" @click="close()" class="nb-btn nb-btn--ghost">
                     Selesai
                 </button>

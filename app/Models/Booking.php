@@ -136,4 +136,19 @@ class Booking extends Model
     {
         return $this->hasMany(TransaksiPos::class, 'booking_id');
     }
+
+    /**
+     * @return HasMany<BookingPembayaran, $this>
+     */
+    public function pembayaran(): HasMany
+    {
+        return $this->hasMany(BookingPembayaran::class, 'booking_id')
+            ->orderBy('tanggal')
+            ->orderBy('id');
+    }
+
+    public function sisaTagihan(): float
+    {
+        return max(0.0, round((float) $this->total_harga - (float) $this->nominal_dibayar, 2));
+    }
 }

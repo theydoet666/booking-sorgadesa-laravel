@@ -14,6 +14,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon $tanggal
  * @property MetodeBayar $metode_bayar
  * @property string $total_belanja
+ * @property string|null $nominal_bayar
+ * @property string|null $kembalian
  */
 class TransaksiPos extends Model
 {
@@ -28,6 +30,8 @@ class TransaksiPos extends Model
         'tanggal',
         'booking_id',
         'total_belanja',
+        'nominal_bayar',
+        'kembalian',
         'metode_bayar',
         'user_id',
         'kasir_nama',
@@ -42,6 +46,8 @@ class TransaksiPos extends Model
         return [
             'tanggal' => 'datetime',
             'total_belanja' => 'decimal:2',
+            'nominal_bayar' => 'decimal:2',
+            'kembalian' => 'decimal:2',
             'metode_bayar' => MetodeBayar::class,
         ];
     }

@@ -12,6 +12,8 @@ Semua rute tulis (`POST/PUT/PATCH/DELETE`) memakai CSRF. Kode galat: `401` belum
 | GET | `/` | `landing` | T | Landing page (SSR) |
 | GET | `/api/jadwal` | `api.jadwal` | T | Jadwal publik tanpa PII. Throttle 60/menit/IP |
 | POST | `/booking` | `booking.store` | T | Ajukan booking. Throttle 5/menit/IP + jeda 15 dtk/sesi |
+| GET | `/struk-booking/{booking}` | `booking.struk` | T | Bukti booking 58mm, wajib **signed URL** (7 hari). Tanpa signature → `403` |
+| GET | `/struk-pembayaran/{pembayaran}` | `booking.pembayaran.struk` | T | Kuitansi pembayaran 58mm, wajib **signed URL** (7 hari). Tanpa signature → `403` |
 | GET | `/sitemap.xml` | `sitemap` | T | Sitemap |
 | GET | `/robots.txt` | — | T | Statis di `public/` |
 
@@ -50,7 +52,9 @@ Field lain (mis. `total_harga`, `status_*`, `sumber_booking`, `nominal_dibayar`)
 
 | Kode | Kondisi | Body |
 |---|---|---|
-| 201 | Sukses | `{"kode_booking":"BK-20261210-9F3A1C2D","lapangan":"Lapangan 1","tanggal":"2026-12-10","jam_mulai":"18:00","jam_selesai":"19:30","total_harga":75000,"status_booking":"Pending","wa_link":"https://wa.me/62...?text=..."}` |
+| 201 | Sukses | `{"kode_booking":"BK-20261210-9F3A1C2D","lapangan":"Lapangan 1","tanggal":"2026-12-10","jam_mulai":"18:00","jam_selesai":"19:30","total_harga":75000,"status_booking":"Pending","wa_link":"https://wa.me/62...?text=...","struk_url":"https://…/struk-booking/1?signature=…"}` |
+
+`struk_url` adalah **signed URL** berlaku 7 hari untuk membuka bukti booking tanpa login.
 | 409 | Slot terisi | `{"message":"Slot waktu pada lapangan yang Anda pilih sudah terisi. Silakan pilih jam atau lapangan lain."}` |
 | 422 | Validasi / lapangan tertutup | `{"message":"...","errors":{"field":["..."]}}` |
 | 429 | Throttle / jeda 15 dtk | `{"message":"Sistem mendeteksi pengajuan beruntun. Harap tunggu N detik ..."}` + header `Retry-After` |
@@ -86,9 +90,14 @@ Pesan login: kredensial salah → "Username atau kata sandi salah. (Sisa N perco
 | POST | `/admin/bookings` | `admin.bookings.store` | Staf | Walk-in (sumber Admin) |
 | PUT | `/admin/bookings/{booking}` | `admin.bookings.update` | Staf | Ubah data (BR-14, FR-BKG-06) |
 | PATCH | `/admin/bookings/{booking}/status` | `admin.bookings.status` | Staf | `{status: Dikonfirmasi|Selesai|Dibatalkan}` |
-| PATCH | `/admin/bookings/{booking}/pembayaran` | `admin.bookings.payment` | Staf | `{status_pembayaran, nominal_dibayar?}` |
+| PATCH | `/admin/bookings/{booking}/pembayaran` | `admin.bookings.payment` | Staf | `{status_pembayaran, nominal_dibayar?}` (dipertahankan; menulis ke ledger) |
+| POST | `/admin/bookings/{booking}/pembayaran/catat` | `admin.bookings.payment.record` | Staf | Catat satu pembayaran: `{nominal, metode_bayar, catatan?, aksi?}` (`aksi` = `simpan`\|`simpan_cetak`) |
+| GET | `/admin/bookings/{booking}/struk` | `admin.bookings.struk` | Staf | Bukti booking 58mm (auto-print), bisa dicetak ulang |
+| GET | `/admin/bookings/pembayaran/{pembayaran}/struk` | `admin.bookings.pembayaran.struk` | Staf | Kuitansi pembayaran 58mm |
 
 Tidak ada `DELETE`. Transisi ilegal → `422` "Perubahan status tidak diizinkan".
+
+**Ledger pembayaran**: setiap pembayaran DP/pelunasan disimpan sebagai baris `booking_pembayaran`. `booking.nominal_dibayar` = Σ pembayaran, `booking.status_pembayaran` diturunkan otomatis (`Belum Bayar`/`DP`/`Lunas`). Nominal > sisa tagihan atau pembayaran pada booking `Dibatalkan` → `422`.
 
 ### 3.3 Jadwal Rutin
 | Metode | URL | Nama | Peran |
@@ -105,8 +114,9 @@ Tidak ada `DELETE`. Transisi ilegal → `422` "Perubahan status tidak diizinkan"
 ### 3.4 POS
 | Metode | URL | Nama | Peran | Keterangan |
 |---|---|---|---|---|
-| GET | `/admin/pos` | `admin.pos.index` | Staf | Sub-tab Kasir; `?tab=inventaris` hanya A+ |
+| GET | `/admin/pos` | `admin.pos.index` | Staf | Sub-tab Kasir & Riwayat; `?tab=inventaris` hanya A+ |
 | POST | `/admin/pos/checkout` | `admin.pos.checkout` | Staf | JSON |
+| GET | `/admin/pos/struk/{transaksi}` | `admin.pos.struk` | Staf | Halaman struk 58mm (auto-print), bisa dicetak ulang |
 | POST | `/admin/pos/produk` | `admin.pos.produk.store` | A+ | |
 | PUT | `/admin/pos/produk/{produk}` | `admin.pos.produk.update` | A+ | |
 | DELETE | `/admin/pos/produk/{produk}` | `admin.pos.produk.destroy` | A+ | Ditolak bila pernah terjual |
@@ -114,9 +124,9 @@ Tidak ada `DELETE`. Transisi ilegal → `422` "Perubahan status tidak diizinkan"
 `POST checkout` request:
 ```json
 {"items":[{"produk_id":1,"qty":2},{"produk_id":3,"qty":1}],
- "metode_bayar":"Tunai","nama_konsumen":"Made","booking_id":12}
+ "metode_bayar":"Tunai","nominal_bayar":50000,"nama_konsumen":"Made","booking_id":12}
 ```
-Respons `201 {"kode_transaksi":"TRX-20261210-A1B2","total_belanja":34000}`. Stok kurang → `422` "Stok untuk X tidak mencukupi. Tersisa: n, diminta: m". Harga dari klien diabaikan.
+Respons `201 {"kode_transaksi":"TRX-20261210-A1B2","total_belanja":34000,"struk_url":"http://…/admin/pos/struk/1"}`. `nominal_bayar` opsional (default = total); jika kurang dari total → `422`. Kembalian dihitung server. Stok kurang → `422` "Stok untuk X tidak mencukupi. Tersisa: n, diminta: m". Harga dari klien diabaikan.
 
 ### 3.5 Laporan (A+)
 | Metode | URL | Nama |
@@ -157,7 +167,7 @@ Respons `201 {"kode_transaksi":"TRX-20261210-A1B2","total_belanja":34000}`. Stok
 | `/admin/bookings*` | login | ✅ | ✅ | ✅ |
 | `/admin/schedules` (GET) | login | ✅ | ✅ | ✅ |
 | `/admin/schedules` (tulis, generate) | login | 403 | ✅ | ✅ |
-| `/admin/pos` (kasir, checkout) | login | ✅ | ✅ | ✅ |
+| `/admin/pos` (kasir, riwayat, checkout, struk) | login | ✅ | ✅ | ✅ |
 | `/admin/pos` (inventaris, produk tulis) | login | 403 | ✅ | ✅ |
 | `/admin/reports*` | login | 403 | ✅ | ✅ |
 | `/admin/settings` umum/lapangan/galeri/testimoni/konten | login | 403 | ✅ | ✅ |

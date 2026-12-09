@@ -166,11 +166,13 @@ Prioritas: **P0** wajib untuk rilis, **P1** penting, **P2** nilai tambah.
 | FR-BKG-01 | Daftar booking dengan paginasi (10/halaman; opsi 5/10) dan **pencarian** (nama, no. HP, kode booking), filter **status booking**, **status pembayaran**, **tanggal**, dan **urutan**: `terbaru`, `terlama`, `tanggal_asc`, `tanggal_desc`, `nama_asc`, `biaya_desc`. Ganti filter → kembali ke halaman 1. | P0 |
 | FR-BKG-02 | Tiap baris: kode, pemesan + no. HP, lapangan, tanggal & jam, total, status pembayaran (+ nominal), status booking (badge berwarna), sumber booking. | P0 |
 | FR-BKG-03 | Aksi status: **Konfirmasi** (`Pending→Dikonfirmasi`), **Selesai** (`Dikonfirmasi→Selesai`), **Batalkan** (dengan konfirmasi). Tombol disembunyikan untuk status terminal (`Dibatalkan`, `Selesai`). Setiap aksi dicatat di log. | P0 |
-| FR-BKG-04 | Aksi pembayaran: `Belum Bayar` / `DP` / `Lunas`. **Lunas** meminta konfirmasi dan menyetel `nominal_dibayar = total_harga`. **DP** meminta nominal (0 < n < total) **[DEVIASI kecil]**: UI asli menyetel nominal ke 0 untuk DP. | P0 |
+| FR-BKG-04 | Aksi pembayaran: modal **Pembayaran** menampilkan Total / Dibayar / Sisa + riwayat pembayaran. Form **Catat Pembayaran**: nominal (chip *Lunasi sisa*), metode (`Tunai`/`QRIS`/`Transfer`), catatan, tombol **Simpan** / **Simpan & Cetak**. Setiap pembayaran menjadi baris `booking_pembayaran`; status diturunkan otomatis: `Belum Bayar` (0), `DP` (0 < Σ < total), `Lunas` (Σ ≥ total). Nominal > sisa atau booking `Dibatalkan` ditolak. **[DEVIASI kecil]**: UI asli menyetel nominal DP ke 0. | P0 |
 | FR-BKG-05 | **Tambah booking manual (walk-in)**: lapangan (Aktif), tanggal, jam mulai/selesai (08:00–22:00, step 30), nama, no. HP, catatan, status pembayaran. Hasil: `sumber = Admin`, `status = Dikonfirmasi`, ID `BK-YYYYMMDD-XXXX`. | P0 |
 | FR-BKG-06 | **Ubah booking** (modal edit): lapangan, tanggal, jam, data pemesan, catatan, pembayaran. Hanya untuk status `Pending`/`Dikonfirmasi`; status terminal hanya boleh ubah catatan. Harga **dihitung ulang** di server bila lapangan/jam berubah **[DEVIASI: asli hanya menghitung saat INSERT]**. | P0 |
 | FR-BKG-07 | Pemeriksaan bentrok saat tambah/ubah mengabaikan booking itu sendiri; pesan galat: "Slot waktu sewa bentrok dengan booking yang sudah ada!". | P0 |
 | FR-BKG-08 | Tidak ada hapus permanen di UI (hanya batalkan), konsisten dengan sistem asli. | P0 |
+| FR-BKG-09 | **Struk bukti booking** 58mm (auto-print): header desa/logo/alamat/WA, kode, nama/no HP, sumber, lapangan, tanggal & jam + durasi, total, status booking, status pembayaran, dibayar, sisa tagihan, riwayat pembayaran, instruksi transfer + rekening + QRIS bila belum lunas, catatan, stempel `LUNAS`/`DP`/`DIBATALKAN`, footer syarat + waktu cetak. Tombol **Cetak** di setiap baris Kelola Booking. | P0 |
+| FR-BKG-10 | **Kuitansi pembayaran** 58mm per baris `booking_pembayaran`: nomor `KWT-XX`, nama pemesan, booking, lapangan/jadwal, nominal, metode, petugas, catatan, ringkasan total/dibayar/sisa. Dapat dibuka admin dan pelanggan via **signed URL** 7 hari. | P0 |
 
 ### 5.5 Modul Jadwal Rutin Member
 
@@ -186,13 +188,15 @@ Prioritas: **P0** wajib untuk rilis, **P1** penting, **P2** nilai tambah.
 
 | ID | Kebutuhan | Prio |
 |---|---|:-:|
-| FR-POS-01 | Dua sub-menu di sidebar bawah *POS & Inventaris*: **Kasir** dan **Inventaris Produk** (Inventaris hanya Admin+). | P0 |
+| FR-POS-01 | Tiga sub-menu di sidebar bawah *POS & Inventaris*: **Kasir**, **Riwayat Transaksi**, dan **Inventaris Produk** (Inventaris hanya Admin+). | P0 |
 | FR-POS-02 | Kasir: katalog produk dengan filter kategori (`Semua`, `Bola`, `Makanan`, `Minuman`) + pencarian; hanya produk **Aktif**; produk stok 0 tidak bisa ditambah. | P0 |
 | FR-POS-03 | Keranjang: tambah, kurangi (qty 1 → hapus), hapus; qty dibatasi ≤ stok yang tersedia; total realtime. | P0 |
-| FR-POS-04 | Form checkout: nama konsumen (opsional), **hubungkan ke booking hari ini** (dropdown booking non-batal; opsional), metode bayar `Tunai` / `QRIS` / `Transfer`, konfirmasi "Selesaikan transaksi senilai Rp …?". | P0 |
+| FR-POS-04 | Form checkout: nama konsumen (opsional), **hubungkan ke booking hari ini** (dropdown booking non-batal; opsional), metode bayar `Tunai` / `QRIS` / `Transfer`, **uang diterima** (khusus Tunai; default uang pas) + kembalian realtime, konfirmasi "Selesaikan transaksi senilai Rp …?". | P0 |
 | FR-POS-05 | Server: total & harga satuan **dihitung dari DB** (bukan kiriman klien) **[DEVIASI]**; stok divalidasi & dikurangi atomik dengan `lockForUpdate`; galat: "Stok untuk X tidak mencukupi. Tersisa: n, diminta: m". | P0 |
 | FR-POS-06 | Inventaris: tabel produk paginasi (10), filter kategori & cari, tambah/ubah/hapus. Field: nama, kategori, harga modal, harga jual (> 0), stok (≥ 0), satuan, status. Produk yang pernah terjual **tidak boleh dihapus** (FK `RESTRICT`) → sarankan `Nonaktif` **[DEVIASI: asli diam-diam gagal]**. | P0 |
 | FR-POS-07 | Setiap transaksi & perubahan produk tercatat di log. | P0 |
+| FR-POS-08 | Setelah checkout sukses, dialog menawarkan **Cetak Struk** (tab baru) atau **Selesai**. Struk 58mm berisi identitas desa (logo, alamat, WA), kode, tanggal/jam WITA, kasir, konsumen, booking (jika ada), rincian item, total, metode, uang diterima, dan kembalian; auto-print via browser. | P0 |
+| FR-POS-09 | Tab **Riwayat Transaksi**: filter tanggal (default hari ini), tabel transaksi (waktu, kode, kasir, konsumen, metode, jumlah item, total), dan tombol **Cetak** untuk struk ulang. | P0 |
 
 ### 5.7 Modul Laporan Keuangan
 
@@ -238,7 +242,7 @@ Sub-menu di sidebar bawah *Pengaturan Sistem*: **Umum · Lapangan · Galeri · T
 - **BR-10** `total_harga` **selalu dihitung server**: `durasi_jam × tarif`. Tarif = `harga_per_jam` untuk sumber `Landing Page` & `Admin`; `harga_member` (fallback `harga_per_jam` bila null) untuk sumber `Terjadwal`. Nilai `total_harga` kiriman klien diabaikan.
 - **BR-11** Booking dari **Landing Page** dipaksa: `status_booking = Pending`, `status_pembayaran = Belum Bayar`, `nominal_dibayar = 0`, `dibuat_oleh = 'Landing Page'`.
 - **BR-12** Booking **Admin** (walk-in): `status_booking = Dikonfirmasi`; `dibuat_oleh` = nama staf. Booking **Terjadwal**: `Dikonfirmasi`, `Belum Bayar`, `dibuat_oleh = 'Sistem Trigger'` (atau nama staf yang menekan tombol generate).
-- **BR-13** Pembayaran: `Belum Bayar → nominal 0`; `Lunas → nominal = total_harga`; `DP → 0 < nominal < total_harga`. `nominal_dibayar ≤ total_harga` selalu.
+- **BR-13** Pembayaran dicatat sebagai ledger `booking_pembayaran` (metode `Tunai`/`QRIS`/`Transfer`). `nominal_dibayar` = Σ pembayaran dan `status_pembayaran` diturunkan: `Belum Bayar` (Σ = 0), `DP` (0 < Σ < total), `Lunas` (Σ ≥ total). `nominal_dibayar ≤ total_harga` selalu; kelebihan bayar dan pembayaran pada booking `Dibatalkan` ditolak.
 - **BR-14** Transisi status booking: `Pending → Dikonfirmasi | Dibatalkan`; `Dikonfirmasi → Selesai | Dibatalkan`; `Selesai` & `Dibatalkan` **terminal**. Perubahan pembayaran tidak otomatis mengubah status booking (dan sebaliknya).
 - **BR-15** Setiap booking baru (apa pun sumbernya) otomatis tercatat di log: aksi "Booking Baru", detail "Booking {kode} diajukan ({sumber})" (padanan `trigger_log_new_booking`).
 

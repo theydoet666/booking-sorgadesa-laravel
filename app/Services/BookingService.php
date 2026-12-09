@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\LogKategori;
+use App\Enums\MetodeBayar;
 use App\Enums\StatusBooking;
 use App\Enums\StatusPembayaran;
 use App\Enums\SumberBooking;
@@ -10,11 +11,13 @@ use App\Exceptions\CourtClosedException;
 use App\Exceptions\InvalidTransitionException;
 use App\Exceptions\SlotConflictException;
 use App\Models\Booking;
+use App\Models\BookingPembayaran;
 use App\Models\BookingSlot;
 use App\Models\Lapangan;
 use App\Models\User;
 use App\Services\DTO\NewBooking;
 use App\Support\KodeGenerator;
+use App\Support\Rupiah;
 use App\Support\TimeSlots;
 use App\Support\UniqueRetry;
 use Carbon\Carbon;
@@ -95,6 +98,18 @@ class BookingService
             ]);
 
             $this->insertSlots($booking->id, $lap->id, $in->tanggal, $slots);
+
+            if ((float) $nominalDibayar > 0) {
+                BookingPembayaran::query()->create([
+                    'booking_id' => $booking->id,
+                    'tanggal' => now('Asia/Makassar'),
+                    'nominal' => $nominalDibayar,
+                    'metode_bayar' => MetodeBayar::Tunai,
+                    'catatan' => $statusPembayaran === StatusPembayaran::Lunas ? 'Pembayaran awal' : 'DP awal',
+                    'user_id' => $in->actorId,
+                    'petugas_nama' => $dibuatOleh,
+                ]);
+            }
 
             return $booking;
         }, 3));
@@ -181,17 +196,26 @@ class BookingService
 
             $total = round(TimeSlots::durationHours($jamMulai, $jamSelesai) * (float) $tarif, 2);
 
-            $statusPembayaran = isset($data['status_pembayaran'])
-                ? ($data['status_pembayaran'] instanceof StatusPembayaran
-                    ? $data['status_pembayaran']
-                    : StatusPembayaran::from((string) $data['status_pembayaran']))
-                : $locked->status_pembayaran;
+            // Ledger pembayaran adalah sumber kebenaran. Nilai pembayaran tidak
+            // lagi ditimpa dari form edit; status diturunkan dari total ledger.
+            $hasLedger = $locked->pembayaran()->exists();
+            $ledgerTotal = round((float) $locked->pembayaran()->sum('nominal'), 2);
 
-            $requestedNominal = array_key_exists('nominal_dibayar', $data)
-                ? (float) $data['nominal_dibayar']
-                : (float) $locked->nominal_dibayar;
+            if ($hasLedger && $ledgerTotal > $total + 0.001) {
+                throw ValidationException::withMessages([
+                    'jam_selesai' => ['Total harga baru (Rp '.Rupiah::format($total).') lebih kecil dari pembayaran yang sudah tercatat (Rp '.Rupiah::format($ledgerTotal).').'],
+                ]);
+            }
 
-            $nominalDibayar = $this->resolveNominal($statusPembayaran, $requestedNominal, $total);
+            $nominalDibayar = $hasLedger
+                ? $ledgerTotal
+                : min((float) $locked->nominal_dibayar, $total);
+
+            $statusPembayaran = match (true) {
+                $nominalDibayar <= 0.0 => StatusPembayaran::BelumBayar,
+                $nominalDibayar >= $total - 0.001 => StatusPembayaran::Lunas,
+                default => StatusPembayaran::DP,
+            };
 
             $locked->update([
                 'lapangan_id' => $lap->id,
@@ -309,23 +333,111 @@ class BookingService
         return DB::transaction(function () use ($booking, $status, $nominal, $actor): Booking {
             /** @var Booking $locked */
             $locked = Booking::query()->lockForUpdate()->findOrFail($booking->id);
-            $total = (float) $locked->total_harga;
 
-            $resolvedNominal = $this->resolveNominal($status, $nominal ?? 0.0, $total);
+            if ($status === StatusPembayaran::BelumBayar) {
+                throw ValidationException::withMessages([
+                    'status_pembayaran' => ['Status pembayaran tidak dapat dikembalikan ke Belum Bayar.'],
+                ]);
+            }
+
+            $sisa = $locked->sisaTagihan();
+
+            if ($status === StatusPembayaran::Lunas && $sisa <= 0.0) {
+                $locked->update(['status_pembayaran' => StatusPembayaran::Lunas]);
+
+                return $locked->fresh() ?? $locked;
+            }
+
+            if ($status === StatusPembayaran::DP) {
+                $requested = round($nominal ?? 0.0, 2);
+
+                if ($requested <= 0 || $requested >= $sisa) {
+                    throw ValidationException::withMessages([
+                        'nominal_dibayar' => ['Nominal DP harus lebih dari 0 dan kurang dari sisa tagihan.'],
+                    ]);
+                }
+
+                $amount = $requested;
+                $catatan = 'DP';
+            } else {
+                $amount = $sisa;
+                $catatan = 'Pelunasan';
+            }
+
+            $this->recordPayment($locked, $amount, MetodeBayar::Tunai, $catatan, $actor);
+
+            return $locked->fresh() ?? $locked;
+        }, 3);
+    }
+
+    /**
+     * Catat satu pembayaran booking. Nominal null berarti melunasi sisa tagihan.
+     */
+    public function recordPayment(
+        Booking $booking,
+        ?float $nominal,
+        MetodeBayar $metodeBayar,
+        ?string $catatan = null,
+        ?User $actor = null
+    ): BookingPembayaran {
+        return DB::transaction(function () use ($booking, $nominal, $metodeBayar, $catatan, $actor): BookingPembayaran {
+            /** @var Booking $locked */
+            $locked = Booking::query()->lockForUpdate()->findOrFail($booking->id);
+
+            if ($locked->status_booking === StatusBooking::Dibatalkan) {
+                throw ValidationException::withMessages([
+                    'nominal' => ['Booking yang dibatalkan tidak dapat menerima pembayaran.'],
+                ]);
+            }
+
+            $sisa = $locked->sisaTagihan();
+            $amount = $nominal === null ? $sisa : round($nominal, 2);
+
+            if ($amount <= 0) {
+                throw ValidationException::withMessages([
+                    'nominal' => ['Nominal pembayaran harus lebih dari 0.'],
+                ]);
+            }
+
+            if ($amount > $sisa) {
+                throw ValidationException::withMessages([
+                    'nominal' => ['Nominal pembayaran melebihi sisa tagihan (Rp '.Rupiah::format($sisa).').'],
+                ]);
+            }
+
+            $now = now('Asia/Makassar');
+            $petugas = $actor?->nama ?? 'Sistem';
+
+            $pembayaran = BookingPembayaran::query()->create([
+                'booking_id' => $locked->id,
+                'tanggal' => $now,
+                'nominal' => $amount,
+                'metode_bayar' => $metodeBayar,
+                'catatan' => $catatan !== null && trim($catatan) !== '' ? trim($catatan) : null,
+                'user_id' => $actor?->id,
+                'petugas_nama' => $petugas,
+            ]);
+
+            $total = (float) $locked->total_harga;
+            $dibayar = round((float) $locked->nominal_dibayar + $amount, 2);
+
+            $status = $dibayar >= $total - 0.001
+                ? StatusPembayaran::Lunas
+                : ($dibayar > 0 ? StatusPembayaran::DP : StatusPembayaran::BelumBayar);
 
             $locked->update([
+                'nominal_dibayar' => $dibayar,
                 'status_pembayaran' => $status,
-                'nominal_dibayar' => $resolvedNominal,
             ]);
 
             ActivityLogger::log(
-                'Ubah Pembayaran Booking',
-                "Pembayaran booking {$locked->kode_booking} diubah menjadi {$status->value}.",
+                'Pembayaran Booking',
+                "Pembayaran booking {$locked->kode_booking} sebesar Rp ".Rupiah::format($amount)." ({$metodeBayar->value}) dicatat.",
                 LogKategori::Booking,
                 $actor
             );
 
-            return $locked->fresh() ?? $locked;
+            return $pembayaran->fresh() ?? $pembayaran;
         }, 3);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\MetodeBayar;
 use App\Enums\StatusBooking;
 use App\Enums\StatusPembayaran;
 use App\Enums\SumberBooking;
@@ -12,11 +13,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBookingRequest;
 use App\Http\Requests\Admin\UpdateBookingRequest;
 use App\Models\Booking;
+use App\Models\BookingPembayaran;
 use App\Models\Lapangan;
 use App\Models\User;
 use App\Services\BookingService;
 use App\Services\DTO\NewBooking;
 use App\Services\SettingService;
+use App\Support\Rupiah;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,7 +45,7 @@ class BookingController extends Controller
         $tanggal = (string) $request->query('tanggal', '');
         $urut = (string) $request->query('urut', 'terbaru');
 
-        $query = Booking::query()->with('lapangan');
+        $query = Booking::query()->with(['lapangan', 'pembayaran']);
 
         if ($q !== '') {
             $query->where(function ($sub) use ($q): void {
@@ -188,5 +191,65 @@ class BookingController extends Controller
         $bookingService->updatePayment($booking, $status, $nominal, $actor);
 
         return back()->with('success', "Pembayaran booking {$booking->kode_booking} berhasil diperbarui.");
+    }
+
+    public function recordPayment(Request $request, Booking $booking, BookingService $bookingService): RedirectResponse
+    {
+        $this->authorize('updatePayment', $booking);
+
+        $validated = $request->validate([
+            'nominal' => ['required', 'numeric', 'min:0.01'],
+            'metode_bayar' => ['required', Rule::enum(MetodeBayar::class)],
+            'catatan' => ['nullable', 'string', 'max:255'],
+            'aksi' => ['nullable', Rule::in(['simpan', 'simpan_cetak'])],
+        ]);
+
+        /** @var User $actor */
+        $actor = Auth::user();
+
+        $pembayaran = $bookingService->recordPayment(
+            $booking,
+            (float) $validated['nominal'],
+            MetodeBayar::from((string) $validated['metode_bayar']),
+            $validated['catatan'] ?? null,
+            $actor,
+        );
+
+        $message = 'Pembayaran Rp '.Rupiah::format($pembayaran->nominal)." untuk booking {$booking->kode_booking} berhasil dicatat.";
+
+        if (($validated['aksi'] ?? 'simpan') === 'simpan_cetak') {
+            return redirect()
+                ->route('admin.bookings.pembayaran.struk', $pembayaran)
+                ->with('success', $message);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    public function struk(Booking $booking, SettingService $settingService): View
+    {
+        $this->authorize('view', $booking);
+        $booking->load(['lapangan', 'pembayaran.user']);
+
+        return view('receipts.booking', [
+            'booking' => $booking,
+            'settings' => $settingService->all(),
+        ]);
+    }
+
+    public function paymentReceipt(BookingPembayaran $pembayaran, SettingService $settingService): View
+    {
+        $pembayaran->load(['booking.lapangan', 'booking.pembayaran', 'user']);
+        $this->authorize('view', $pembayaran->booking);
+
+        $urutan = $pembayaran->booking->pembayaran
+            ->search(fn (BookingPembayaran $item): bool => $item->id === $pembayaran->id);
+
+        return view('receipts.kuitansi', [
+            'pembayaran' => $pembayaran,
+            'booking' => $pembayaran->booking,
+            'urutan' => $urutan === false ? 1 : $urutan + 1,
+            'settings' => $settingService->all(),
+        ]);
     }
 }

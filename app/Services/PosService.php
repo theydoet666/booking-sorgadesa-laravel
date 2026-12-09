@@ -30,6 +30,7 @@ class PosService
         User $actor,
         ?string $namaKonsumen = null,
         ?int $bookingId = null,
+        ?float $nominalBayar = null,
     ): TransaksiPos {
         $merged = $this->mergeDuplicates($items);
 
@@ -39,7 +40,7 @@ class PosService
             ]);
         }
 
-        return UniqueRetry::run('uq_trx_kode', fn (): TransaksiPos => DB::transaction(function () use ($merged, $metodeBayar, $actor, $namaKonsumen, $bookingId): TransaksiPos {
+        return UniqueRetry::run('uq_trx_kode', fn (): TransaksiPos => DB::transaction(function () use ($merged, $metodeBayar, $actor, $namaKonsumen, $bookingId, $nominalBayar): TransaksiPos {
             if ($bookingId !== null) {
                 $bookingValid = Booking::query()->aktif()->where('id', $bookingId)->exists();
                 if (! $bookingValid) {
@@ -100,11 +101,23 @@ class PosService
             $now = now('Asia/Makassar');
             $kode = $this->generateUniqueKode($now->toDateString());
 
+            $nominal = $nominalBayar !== null
+                ? number_format($nominalBayar, 2, '.', '')
+                : $total;
+
+            if (bccomp($nominal, $total, 2) < 0) {
+                throw ValidationException::withMessages([
+                    'nominal_bayar' => ['Uang diterima kurang dari total belanja.'],
+                ]);
+            }
+
             $trx = TransaksiPos::query()->create([
                 'kode_transaksi' => $kode,
                 'tanggal' => $now,
                 'booking_id' => $bookingId,
                 'total_belanja' => $total,
+                'nominal_bayar' => $nominal,
+                'kembalian' => bcsub($nominal, $total, 2),
                 'metode_bayar' => $metodeBayar,
                 'user_id' => $actor->id,
                 'kasir_nama' => $actor->nama,

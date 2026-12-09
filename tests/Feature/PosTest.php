@@ -134,3 +134,85 @@ test('inventaris: Kasir mendapat 403, Admin bisa CRUD, dan hapus produk terjual 
         ->assertRedirect('/admin/pos?tab=inventaris');
     expect(Produk::query()->where('id', $baru->id)->exists())->toBeFalse();
 });
+
+test('checkout Tunai menyimpan uang diterima & kembalian dan mengembalikan URL struk', function () {
+    $kasir = User::factory()->create();
+    $produk = Produk::factory()->create(['harga_jual' => 15000, 'stok' => 5]);
+
+    $resp = $this->actingAs($kasir)->postJson('/admin/pos/checkout', [
+        'items' => [['produk_id' => $produk->id, 'qty' => 2]],
+        'metode_bayar' => 'Tunai',
+        'nominal_bayar' => 50000,
+    ])->assertStatus(201);
+
+    $trx = TransaksiPos::query()->firstOrFail();
+
+    expect((float) $trx->nominal_bayar)->toBe(50000.0);
+    expect((float) $trx->kembalian)->toBe(20000.0);
+    expect($resp->json('struk_url'))->toContain('/admin/pos/struk/'.$trx->id);
+});
+
+test('checkout menolak uang diterima kurang dari total belanja', function () {
+    $kasir = User::factory()->create();
+    $produk = Produk::factory()->create(['harga_jual' => 15000, 'stok' => 5]);
+
+    $this->actingAs($kasir)->postJson('/admin/pos/checkout', [
+        'items' => [['produk_id' => $produk->id, 'qty' => 2]],
+        'metode_bayar' => 'Tunai',
+        'nominal_bayar' => 20000,
+    ])->assertStatus(422)->assertJsonValidationErrors('nominal_bayar');
+
+    expect(TransaksiPos::query()->count())->toBe(0);
+    expect($produk->fresh()->stok)->toBe(5);
+});
+
+test('struk POS hanya untuk staf aktif dan memuat rincian transaksi', function () {
+    $kasir = User::factory()->create(['nama' => 'Kasir Satu']);
+    $produk = Produk::factory()->create(['nama_produk' => 'Kok Bulu Angsa', 'harga_jual' => 15000, 'stok' => 5]);
+
+    $this->actingAs($kasir)->postJson('/admin/pos/checkout', [
+        'items' => [['produk_id' => $produk->id, 'qty' => 2]],
+        'metode_bayar' => 'Tunai',
+        'nominal_bayar' => 50000,
+        'nama_konsumen' => 'Pak Made',
+    ])->assertStatus(201);
+
+    $trx = TransaksiPos::query()->firstOrFail();
+
+    auth()->logout();
+    $this->get("/admin/pos/struk/{$trx->id}")->assertRedirect('/login');
+
+    $this->actingAs($kasir)->get("/admin/pos/struk/{$trx->id}")
+        ->assertOk()
+        ->assertSee($trx->kode_transaksi)
+        ->assertSee('Kok Bulu Angsa')
+        ->assertSee('Kasir Satu')
+        ->assertSee('Pak Made')
+        ->assertSee('Rp 30.000')
+        ->assertSee('Diterima')
+        ->assertSee('Rp 20.000');
+
+    $this->actingAs($kasir)->get('/admin/pos/struk/999999')->assertNotFound();
+});
+
+test('tab riwayat transaksi menampilkan transaksi sesuai tanggal', function () {
+    $kasir = User::factory()->create();
+    $produk = Produk::factory()->create(['harga_jual' => 10000, 'stok' => 5]);
+
+    $this->actingAs($kasir)->postJson('/admin/pos/checkout', [
+        'items' => [['produk_id' => $produk->id, 'qty' => 1]],
+        'metode_bayar' => 'QRIS',
+    ])->assertStatus(201);
+
+    $trx = TransaksiPos::query()->firstOrFail();
+    $hariIni = now('Asia/Makassar')->toDateString();
+
+    $this->actingAs($kasir)->get('/admin/pos?tab=riwayat&tanggal='.$hariIni)
+        ->assertOk()
+        ->assertSee($trx->kode_transaksi)
+        ->assertSee('Cetak');
+
+    $this->actingAs($kasir)->get('/admin/pos?tab=riwayat&tanggal=2020-01-01')
+        ->assertOk()
+        ->assertDontSee($trx->kode_transaksi);
+});

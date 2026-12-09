@@ -13,6 +13,7 @@ use App\Services\DTO\NewBooking;
 use App\Services\WhatsAppService;
 use App\Support\WaLink;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\URL;
 
 class PublicBookingController extends Controller
 {
@@ -74,6 +75,7 @@ class PublicBookingController extends Controller
             'total_harga' => (int) round((float) $booking->total_harga),
             'status_booking' => $booking->status_booking->value,
             'wa_link' => WaLink::build($booking, $lapangan->nama_lapangan),
+            'struk_url' => URL::temporarySignedRoute('booking.struk', now()->addDays(7), ['booking' => $booking->id]),
         ], 201);
     }
 }

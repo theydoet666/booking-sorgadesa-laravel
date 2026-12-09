@@ -16,6 +16,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Public\LandingController;
 use App\Http\Controllers\Public\PublicBookingController;
+use App\Http\Controllers\Public\PublicReceiptController;
 use App\Http\Controllers\Public\PublicScheduleController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,12 @@ Route::get('/api/jadwal', [PublicScheduleController::class, 'index'])
 Route::post('/booking', [PublicBookingController::class, 'store'])
     ->middleware('throttle:public-booking')
     ->name('booking.store');
+Route::get('/struk-booking/{booking}', [PublicReceiptController::class, 'booking'])
+    ->middleware('signed')
+    ->name('booking.struk');
+Route::get('/struk-pembayaran/{pembayaran}', [PublicReceiptController::class, 'pembayaran'])
+    ->middleware('signed')
+    ->name('booking.pembayaran.struk');
 
 Route::get('/login', [LoginController::class, 'show'])->name('login');
 Route::post('/login', [LoginController::class, 'attempt'])->name('login.attempt');
@@ -43,6 +50,9 @@ Route::prefix('admin')->middleware(['auth', 'active.staff'])->group(function ():
     Route::put('/bookings/{booking}', [BookingController::class, 'update'])->name('admin.bookings.update');
     Route::patch('/bookings/{booking}/status', [BookingController::class, 'transition'])->name('admin.bookings.status');
     Route::patch('/bookings/{booking}/pembayaran', [BookingController::class, 'updatePayment'])->name('admin.bookings.payment');
+    Route::post('/bookings/{booking}/pembayaran/catat', [BookingController::class, 'recordPayment'])->name('admin.bookings.payment.record');
+    Route::get('/bookings/{booking}/struk', [BookingController::class, 'struk'])->name('admin.bookings.struk');
+    Route::get('/bookings/pembayaran/{pembayaran}/struk', [BookingController::class, 'paymentReceipt'])->name('admin.bookings.pembayaran.struk');
 
     Route::get('/schedules', [ScheduleController::class, 'index'])->name('admin.schedules.index');
     Route::middleware('can:manage-schedules')->group(function (): void {
@@ -55,6 +65,7 @@ Route::prefix('admin')->middleware(['auth', 'active.staff'])->group(function ():
 
     Route::get('/pos', [PosController::class, 'index'])->name('admin.pos.index');
     Route::post('/pos/checkout', [PosController::class, 'checkout'])->name('admin.pos.checkout');
+    Route::get('/pos/struk/{transaksi}', [PosController::class, 'struk'])->name('admin.pos.struk');
     Route::middleware('can:manage-products')->group(function (): void {
         Route::post('/pos/produk', [ProdukController::class, 'store'])->name('admin.pos.produk.store');
         Route::put('/pos/produk/{produk}', [ProdukController::class, 'update'])->name('admin.pos.produk.update');

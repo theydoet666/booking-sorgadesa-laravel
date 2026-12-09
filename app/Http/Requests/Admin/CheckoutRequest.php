@@ -23,6 +23,7 @@ class CheckoutRequest extends FormRequest
             'items.*.produk_id' => ['required', 'integer', 'exists:produk,id'],
             'items.*.qty' => ['required', 'integer', 'min:1'],
             'metode_bayar' => ['required', Rule::enum(MetodeBayar::class)],
+            'nominal_bayar' => ['nullable', 'numeric', 'min:0'],
             'nama_konsumen' => ['nullable', 'string', 'max:150'],
             'booking_id' => ['nullable', 'integer'],
         ];

@@ -34,6 +34,7 @@ erDiagram
 
     BOOKING_TERJADWAL ||--o{ BOOKING : "menghasilkan (opsional)"
     BOOKING ||--|{ BOOKING_SLOT : "menempati"
+    BOOKING ||--o{ BOOKING_PEMBAYARAN : "mencatat pembayaran"
     BOOKING ||--o{ TRANSAKSI_POS : "dirujuk (opsional)"
 
     TRANSAKSI_POS ||--|{ TRANSAKSI_POS_ITEM : "berisi"
@@ -125,6 +126,19 @@ erDiagram
         bigint lapangan_id FK
         date tanggal
         time jam_slot "UNIQUE bersama lapangan_id+tanggal"
+    }
+
+    BOOKING_PEMBAYARAN {
+        bigint id PK
+        bigint booking_id FK
+        datetime tanggal
+        decimal nominal
+        varchar metode_bayar "Tunai|QRIS|Transfer"
+        varchar catatan
+        bigint user_id FK
+        varchar petugas_nama
+        timestamp created_at
+        timestamp updated_at
     }
 
     PRODUK {
@@ -353,7 +367,22 @@ Index:
 Booking 18:00–19:30 → 3 baris: 18:00, 18:30, 19:00 (slot `[mulai, selesai)`, BR-03).
 Tabel ini **hanya berisi booking aktif**; booking `Dibatalkan` tidak punya baris. Dikelola eksklusif oleh `BookingService` (tidak boleh ditulis dari tempat lain).
 
-### 4.7 `produk`
+### 4.7 `booking_pembayaran` *(baru — ledger pembayaran booking)*
+| Kolom | Tipe | Aturan | Catatan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | PK | |
+| `booking_id` | BIGINT UNSIGNED | NN, FK → `booking.id` **ON DELETE CASCADE**, IDX | |
+| `tanggal` | DATETIME | NN, IDX | waktu bayar (WITA) |
+| `nominal` | DECIMAL(12,2) | NN, CHECK > 0 | satu baris = satu pembayaran |
+| `metode_bayar` | VARCHAR(20) | NN, default `Tunai`, CHECK ∈ {Tunai, QRIS, Transfer} | |
+| `catatan` | VARCHAR(255) | NULL | mis. "DP", "Pelunasan", "Saldo awal (migrasi)" |
+| `user_id` | BIGINT UNSIGNED | NULL, FK → `users.id` **ON DELETE SET NULL** | |
+| `petugas_nama` | VARCHAR(100) | NN, default `Sistem` | snapshot nama petugas |
+| `created_at`, `updated_at` | TIMESTAMP | NULL | |
+
+`booking.nominal_dibayar` = Σ `nominal` baris ini; `booking.status_pembayaran` diturunkan otomatis (BR-13). Setiap pembayaran dicatat lewat `BookingService::recordPayment()` di dalam `lockForUpdate`; nominal > sisa tagihan ditolak. Booking lama dengan `nominal_dibayar > 0` di-backfill satu baris (`catatan = 'Saldo awal (migrasi)'`) oleh migration.
+
+### 4.8 `produk`
 | Kolom | Tipe | Aturan |
 |---|---|---|
 | `id` | BIGINT UNSIGNED | PK |
@@ -367,7 +396,7 @@ Tabel ini **hanya berisi booking aktif**; booking `Dibatalkan` tidak punya baris
 | `status` | VARCHAR(20) | NN, default `Aktif`, CHECK ∈ {Aktif, Nonaktif}, IDX |
 | `created_at`, `updated_at` | TIMESTAMP | NULL |
 
-### 4.8 `transaksi_pos`
+### 4.9 `transaksi_pos`
 | Kolom | Tipe | Aturan | Catatan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | PK | |
@@ -375,13 +404,15 @@ Tabel ini **hanya berisi booking aktif**; booking `Dibatalkan` tidak punya baris
 | `tanggal` | DATETIME | NN, IDX | waktu transaksi (WITA) |
 | `booking_id` | BIGINT UNSIGNED | NULL, FK → `booking.id` **ON DELETE SET NULL** | |
 | `total_belanja` | DECIMAL(12,2) | NN | = Σ item.subtotal (server) |
+| `nominal_bayar` | DECIMAL(12,2) | NULL | uang diterima; default = `total_belanja` saat checkout |
+| `kembalian` | DECIMAL(12,2) | NULL | `nominal_bayar − total_belanja` (dihitung server) |
 | `metode_bayar` | VARCHAR(20) | NN, default `Tunai`, CHECK ∈ {Tunai, QRIS, Transfer} | |
 | `user_id` | BIGINT UNSIGNED | NULL, FK → `users.id` **ON DELETE SET NULL** | |
 | `kasir_nama` | VARCHAR(100) | NN | snapshot nama kasir |
 | `nama_konsumen` | VARCHAR(150) | NULL | |
 | `created_at`, `updated_at` | TIMESTAMP | NULL | |
 
-### 4.9 `transaksi_pos_item`
+### 4.10 `transaksi_pos_item`
 | Kolom | Tipe | Aturan | Catatan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | PK | |
@@ -394,7 +425,7 @@ Tabel ini **hanya berisi booking aktif**; booking `Dibatalkan` tidak punya baris
 
 Index: `idx_item_trx (transaksi_pos_id)`, `idx_item_produk (produk_id)`.
 
-### 4.10 `log_aktivitas`
+### 4.11 `log_aktivitas`
 | Kolom | Tipe | Aturan |
 |---|---|---|
 | `id` | BIGINT UNSIGNED | PK |
@@ -408,7 +439,7 @@ Index: `idx_item_trx (transaksi_pos_id)`, `idx_item_produk (produk_id)`.
 
 Index: `idx_log_created (created_at)`, `idx_log_kategori_created (kategori, created_at)`, `idx_log_user (user_nama)`. Tidak ada `updated_at` (append-only).
 
-### 4.11 `pengaturan` (key–value)
+### 4.12 `pengaturan` (key–value)
 | Kolom | Tipe | Aturan |
 |---|---|---|
 | `key` | VARCHAR(100) | **PK** |
@@ -418,13 +449,13 @@ Index: `idx_log_created (created_at)`, `idx_log_kategori_created (kategori, crea
 
 Daftar kunci: lihat `PRD.md` §9. Di-cache; flush saat simpan.
 
-### 4.12 `galeri`
+### 4.13 `galeri`
 `id` PK · `url_foto` TEXT NN · `judul` VARCHAR(150) NULL · `urutan` INT default 0 · `status` VARCHAR(20) default `Aktif` CHECK ∈ {Aktif, Nonaktif} · timestamps. Index `(status, urutan)`.
 
-### 4.13 `testimoni`
+### 4.14 `testimoni`
 `id` PK · `nama` VARCHAR(150) NN · `platform` VARCHAR(50) default `Google Maps` CHECK ∈ {Facebook, Instagram, Google Maps, X/Twitter} · `avatar_url` TEXT NULL · `rating` TINYINT default 5 CHECK 1..5 · `komentar` TEXT NN · `urutan` INT default 0 · `status` VARCHAR(20) default `Pending` CHECK ∈ {Pending, Aktif, Nonaktif} · timestamps. Index `(status, urutan)`.
 
-### 4.14 Tabel infrastruktur Laravel
+### 4.15 Tabel infrastruktur Laravel
 `migrations`, `sessions` (driver `database`), `cache` & `cache_locks` (driver `database` atau `file`), `failed_jobs` (opsional). Tidak ada `password_reset_tokens` (tidak ada alur lupa sandi via email; reset oleh Super Admin).
 
 ---
@@ -595,6 +626,8 @@ SELECT COALESCE(MAX(CAST(SUBSTRING(kode_user, 5) AS UNSIGNED)), 0) + 1 FROM user
 0012 create_galeri_table
 0013 create_testimoni_table
 0014 add_check_constraints              (DB::statement; lewati otomatis jika driver tidak mendukung)
+0015 change_booking_terjadwal_lapangan_fk_to_restrict
+0016 add_pembayaran_to_transaksi_pos_table (nominal_bayar, kembalian + chk_trx_bayar)
 ```
 `down()` harus membalik urutan dan aman dijalankan ulang.
 

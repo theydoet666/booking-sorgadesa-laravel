@@ -129,10 +129,37 @@
                                 </div>
                             </div>
 
+                            <div x-show="isTunai" class="space-y-2 rounded-xl border border-chalk-line bg-white p-3">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-net-charcoal/70 mb-1">Uang Diterima</label>
+                                    <input
+                                        type="number"
+                                        x-model.number="nominalBayar"
+                                        min="0"
+                                        step="any"
+                                        :placeholder="formatRp(totalBelanja)"
+                                        class="w-full rounded-xl border border-chalk-line bg-white px-3 py-2 text-sm font-mono focus:border-court-green focus:outline-none"
+                                    >
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" @click="nominalBayar = totalBelanja" class="rounded-lg border border-chalk-line bg-shuttle-cream px-2.5 py-1 text-[11px] font-semibold hover:bg-chalk-line transition">Uang Pas</button>
+                                    <button type="button" @click="nominalBayar = 50000" class="rounded-lg border border-chalk-line bg-shuttle-cream px-2.5 py-1 text-[11px] font-semibold hover:bg-chalk-line transition">Rp 50.000</button>
+                                    <button type="button" @click="nominalBayar = 100000" class="rounded-lg border border-chalk-line bg-shuttle-cream px-2.5 py-1 text-[11px] font-semibold hover:bg-chalk-line transition">Rp 100.000</button>
+                                </div>
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-semibold text-net-charcoal/70">Kembalian</span>
+                                    <span
+                                        class="font-mono font-bold"
+                                        :class="uangKurang ? 'text-status-danger' : 'text-court-green'"
+                                        x-text="uangKurang ? 'Kurang ' + formatRp(totalBelanja - (Number(nominalBayar) || 0)) : formatRp(kembalian)"
+                                    ></span>
+                                </div>
+                            </div>
+
                             <button
                                 type="button"
                                 @click="submitCheckout()"
-                                :disabled="cart.length === 0 || submitting"
+                                :disabled="cart.length === 0 || submitting || uangKurang"
                                 class="w-full rounded-xl bg-court-green px-4 py-3 text-sm font-semibold text-shuttle-cream hover:bg-court-green/90 disabled:opacity-50 transition"
                             >
                                 <span x-show="!submitting">Selesaikan Transaksi</span>
@@ -157,6 +184,7 @@
                         namaKonsumen: '',
                         bookingId: '',
                         metodeBayar: 'Tunai',
+                        nominalBayar: '',
                         submitting: false,
                         get filteredProducts() {
                             const q = this.search.trim().toLowerCase();
@@ -168,6 +196,22 @@
                         },
                         get totalBelanja() {
                             return this.cart.reduce((sum, it) => sum + (it.harga_jual * it.qty), 0);
+                        },
+                        get isTunai() {
+                            return this.metodeBayar === 'Tunai';
+                        },
+                        get nominalDibayar() {
+                            const input = Number(this.nominalBayar || 0);
+                            return this.isTunai && input > 0 ? input : this.totalBelanja;
+                        },
+                        get kembalian() {
+                            return Math.max(0, this.nominalDibayar - this.totalBelanja);
+                        },
+                        get uangKurang() {
+                            return this.isTunai
+                                && this.nominalBayar !== ''
+                                && this.nominalBayar !== null
+                                && Number(this.nominalBayar) < this.totalBelanja;
                         },
                         cartQty(id) {
                             return this.cart.find(i => i.produk_id === id)?.qty || 0;
@@ -197,7 +241,7 @@
                             this.cart = this.cart.filter(i => i.produk_id !== id);
                         },
                         async submitCheckout() {
-                            if (this.cart.length === 0) return;
+                            if (this.cart.length === 0 || this.uangKurang) return;
                             const ok = await window.SorgaAlert.confirm(
                                 'Selesaikan Transaksi?',
                                 `Selesaikan transaksi senilai ${formatRp(this.totalBelanja)}?`,
@@ -218,16 +262,36 @@
                                     body: JSON.stringify({
                                         items: this.cart.map(i => ({ produk_id: i.produk_id, qty: i.qty })),
                                         metode_bayar: this.metodeBayar,
+                                        nominal_bayar: this.nominalDibayar,
                                         nama_konsumen: this.namaKonsumen || null,
                                         booking_id: this.bookingId || null,
                                     }),
                                 });
                                 const data = await res.json();
                                 if (res.status === 201) {
-                                    await window.SorgaAlert.success(
-                                        'Transaksi Berhasil',
-                                        `Kode: ${data.kode_transaksi} · Total: ${formatRp(data.total_belanja)}`
-                                    );
+                                    const { isConfirmed } = await window.Swal.fire({
+                                        icon: 'success',
+                                        iconColor: '#1B4A3F',
+                                        title: 'Transaksi Berhasil',
+                                        html: `Kode: <b>${data.kode_transaksi}</b><br>Total: <b>${formatRp(data.total_belanja)}</b>`,
+                                        showCancelButton: true,
+                                        confirmButtonText: 'Cetak Struk',
+                                        cancelButtonText: 'Selesai',
+                                        confirmButtonColor: '#1B4A3F',
+                                        cancelButtonColor: '#B9B6A8',
+                                        background: '#F7F4EC',
+                                        color: '#22261F',
+                                        reverseButtons: true,
+                                        customClass: {
+                                            popup: 'rounded-2xl border border-[#F1EDE0] shadow-xl',
+                                            title: 'font-serif text-[#1B4A3F]',
+                                            confirmButton: 'rounded-xl px-5 py-2.5 font-semibold',
+                                            cancelButton: 'rounded-xl px-5 py-2.5 font-semibold text-[#22261F]',
+                                        },
+                                    });
+                                    if (isConfirmed && data.struk_url) {
+                                        window.open(data.struk_url, '_blank');
+                                    }
                                     window.location.reload();
                                     return;
                                 }
@@ -241,6 +305,73 @@
                     };
                 }
             </script>
+        @elseif ($tab === 'riwayat')
+            <!-- Riwayat Transaksi Tab -->
+            <div class="space-y-4">
+                <x-glass-card>
+                    <form method="GET" action="{{ route('admin.pos.index') }}" class="flex flex-wrap items-end justify-between gap-3">
+                        <input type="hidden" name="tab" value="riwayat">
+                        <div class="flex flex-wrap gap-3 items-end">
+                            <div>
+                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-net-charcoal/70 mb-1">Tanggal Transaksi</label>
+                                <input type="date" name="tanggal" value="{{ $riwayatTanggal }}" onchange="this.form.submit()" class="rounded-xl border border-chalk-line bg-white px-3 py-2 text-sm font-mono">
+                            </div>
+                            <button type="submit" class="rounded-xl bg-court-green px-4 py-2 text-xs font-semibold text-shuttle-cream">Tampilkan</button>
+                        </div>
+                        <a href="{{ route('admin.pos.index', ['tab' => 'kasir']) }}" class="rounded-xl border border-chalk-line bg-white px-3 py-2 text-xs font-semibold hover:bg-chalk-line transition inline-flex items-center gap-1.5">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                            <span>Kembali ke Kasir</span>
+                        </a>
+                    </form>
+                </x-glass-card>
+
+                <x-glass-card>
+                    @if ($riwayat->isEmpty())
+                        <x-empty-state icon="receipt" title="Belum ada transaksi" description="Tidak ada transaksi POS pada tanggal yang dipilih." />
+                    @else
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead>
+                                    <tr class="border-b border-chalk-line text-xs uppercase tracking-wider text-net-charcoal/65">
+                                        <th class="py-2.5 pr-4">Waktu</th>
+                                        <th class="py-2.5 pr-4">Kode</th>
+                                        <th class="py-2.5 pr-4">Kasir</th>
+                                        <th class="py-2.5 pr-4">Konsumen</th>
+                                        <th class="py-2.5 pr-4">Metode</th>
+                                        <th class="py-2.5 pr-4">Item</th>
+                                        <th class="py-2.5 pr-4">Total</th>
+                                        <th class="py-2.5 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-chalk-line/70">
+                                    @foreach ($riwayat as $trx)
+                                        <tr class="hover:bg-white/60">
+                                            <td class="py-3 pr-4 font-mono text-xs whitespace-nowrap">{{ $trx->tanggal->format('H:i') }}</td>
+                                            <td class="py-3 pr-4 font-mono text-xs font-semibold text-court-green whitespace-nowrap">{{ $trx->kode_transaksi }}</td>
+                                            <td class="py-3 pr-4 whitespace-nowrap">{{ $trx->kasir_nama }}</td>
+                                            <td class="py-3 pr-4">{{ $trx->nama_konsumen ?? '-' }}</td>
+                                            <td class="py-3 pr-4 text-xs whitespace-nowrap">{{ $trx->metode_bayar->value }}</td>
+                                            <td class="py-3 pr-4 font-mono text-xs whitespace-nowrap">{{ $trx->items_count }} item</td>
+                                            <td class="py-3 pr-4 font-semibold whitespace-nowrap"><x-currency :amount="$trx->total_belanja" /></td>
+                                            <td class="py-3 text-right whitespace-nowrap">
+                                                <a
+                                                    href="{{ route('admin.pos.struk', $trx) }}"
+                                                    target="_blank"
+                                                    class="rounded-lg border border-chalk-line bg-white px-2.5 py-1 text-[11px] font-semibold hover:bg-chalk-line inline-flex items-center gap-1"
+                                                >
+                                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                                    <span>Cetak</span>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                        <x-pagination :paginator="$riwayat" :show-per-page="false" class="mt-4" />
+                    @endif
+                </x-glass-card>
+            </div>
         @else
             <!-- Inventaris Tab (Admin+) -->
             <div x-data="{
