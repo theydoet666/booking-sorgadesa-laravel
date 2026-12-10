@@ -59,12 +59,6 @@
             </nav>
 
             <div class="flex items-center gap-2">
-                <span class="hidden sm:block">
-                    <a href="{{ route('login') }}" class="nb-btn nb-btn--ghost nb-btn--sm">
-                        <i data-lucide="user" class="h-3.5 w-3.5"></i>
-                        <span>Staf</span>
-                    </a>
-                </span>
                 <button type="button" x-data @click="$dispatch('open-booking', {})" class="nb-btn nb-btn--lime nb-btn--sm">
                     <i data-lucide="calendar-plus" class="h-3.5 w-3.5"></i>
                     <span>Pesan</span>
@@ -156,12 +150,10 @@
     <!-- Lapangan Section -->
     <section id="lapangan" class="scroll-mt-20 py-12 sm:py-16">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <span class="nb-badge nb-badge--danger">{{ $settings['court_badge'] }}</span>
-                    <h2 class="mt-3 text-3xl uppercase sm:text-5xl">{{ $settings['court_title'] }}</h2>
-                </div>
-                <p class="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">Pilih lapangan → cek jadwal → pesan</p>
+            <div class="mb-8">
+                <span class="nb-badge nb-badge--danger">{{ $settings['court_badge'] }}</span>
+                <h2 class="mt-3 text-3xl uppercase sm:text-5xl">{{ $settings['court_title'] }}</h2>
+                <p class="mt-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em]">Pilih lapangan → cek jadwal → pesan</p>
             </div>
 
             <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -398,9 +390,19 @@
 
     <!-- Footer -->
     <footer class="border-t-[3px] border-[var(--nb-ink)] bg-[var(--nb-ink)] text-[var(--nb-paper)]">
-        <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-center font-mono text-[11px] font-bold uppercase tracking-[0.12em] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:text-left">
+        <div class="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 py-6 text-center font-mono text-[11px] font-bold uppercase tracking-[0.12em] sm:flex-row sm:justify-between sm:px-6 sm:text-left">
             <p>&copy; {{ now('Asia/Makassar')->year }} {{ $settings['nama_desa'] }}</p>
-            <p>Seluruh hak cipta dilindungi</p>
+            <div class="flex items-center gap-4">
+                <p>Seluruh hak cipta dilindungi</p>
+                <a
+                    href="{{ route('login') }}"
+                    class="inline-flex items-center justify-center opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+                    aria-label="Login staf"
+                    title="Login staf"
+                >
+                    <i data-lucide="lock" class="h-4 w-4"></i>
+                </a>
+            </div>
         </div>
     </footer>
 
